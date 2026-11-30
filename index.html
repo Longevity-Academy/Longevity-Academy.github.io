@@ -112,7 +112,7 @@ if(!k)return '';var v='fb.1.'+Date.now()+'.'+k;lp('lla_fbc_v1',JSON.stringify({v
 fbq.disablePushState = true; /* 2026-11-05: no automatic un-ID'd PageView on hash/pushState navigation (Meta SPA util); keeps PageView paired with the server copy */
   try{ window.fbq('init',PIXEL,userData()); }catch(e){}
 })();</script>
-<script src="/assets/lla-page-meta.js?v=20261126-keys"></script>
+<script src="/assets/lla-page-meta.js?v=20261201-ip6"></script>
 <script src="/assets/lla-funnel.js?v=20261126-keys"></script>
 
 <!-- Google Tag Manager -->
@@ -16556,6 +16556,8 @@ a.lg-buy:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(16,185,129
       fbp: (typeof root.__llaFbp === 'function' ? root.__llaFbp() : ck('_fbp')), fbc: fbc()};
   }
   function post(payload) {
+    /* 2026-12-01: same public IPv6 the Pixel reports, when this browser has one (lla-page-meta.js). */
+    try { var v6 = typeof root.__llaIp6 === 'function' ? root.__llaIp6() : ''; if (v6) payload.client_ip_v6 = v6; } catch (_) {}
     try { root.fetch(RELAY, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload), keepalive: true}).catch(function () {}); } catch (_) {}
   }
   /* pages.dev LLA_FUNNEL.trackCustom: custom Pixel event plus a server copy, one event_id, no session guard. */

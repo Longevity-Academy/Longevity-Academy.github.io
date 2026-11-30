@@ -79,6 +79,7 @@
    * edge for this browser's public address; if it is IPv6, the server copy reports it too.
    * Best effort: nothing waits on it, and without it the event is sent exactly as before. */
   var ip6 = '';
+  root.__llaIp6 = function () { return ip6; };
   function learnIp6() {
     if (mode() === 'off' || !root.fetch) return;
     try {
