@@ -75,8 +75,25 @@
     if (test) out.test_event_code = test;
     return out;
   }
+  /* 2026-12-01: the relay host is IPv4-only while the Pixel reports IPv6. Ask our own Cloudflare
+   * edge for this browser's public address; if it is IPv6, the server copy reports it too.
+   * Best effort: nothing waits on it, and without it the event is sent exactly as before. */
+  var ip6 = '';
+  function learnIp6() {
+    if (mode() === 'off' || !root.fetch) return;
+    try {
+      root.fetch('https://eteacher-leads-proxy.gitter-omri.workers.dev/cdn-cgi/trace',
+        {cache: 'no-store', credentials: 'omit'}).then(function (r) {
+        return r.ok ? r.text() : '';
+      }).then(function (t) {
+        var m = /^ip=([0-9A-Fa-f:]{3,45})$/m.exec(t || '');
+        if (m && m[1].indexOf(':') > 0) ip6 = m[1];
+      }).catch(function () {});
+    } catch (_) {}
+  }
   function send(item, attempt) {
     if (mode() === 'off') return;
+    if (ip6) item.client_ip_v6 = ip6;
     item.fbp = (typeof root.__llaFbp === 'function' ? root.__llaFbp() : cookie('_fbp')); item.fbc = fbc(); item.fbclid = clickId();
     root.fetch(RELAY, {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(item), keepalive: true}).then(function (response) {
@@ -126,6 +143,7 @@
     mode: mode, receipts: receipts, start: start, flush: flush};
   root.addEventListener('pagehide', flush);
   doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') flush(); });
+  learnIp6();
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start, {once: true});
   else start();
 })(window);
