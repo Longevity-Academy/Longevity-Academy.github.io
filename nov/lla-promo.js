@@ -4,8 +4,8 @@
 (function(){
  'use strict';
  const CODES=['JULIE249','MASTERCLASS-VIP','BFRIDAY'],KEY='lla_promo_code';
- /* Black Friday Week ends Friday, December 4, 11:59:59 PM Pacific. */
- const BF_END='2026-12-04T23:59:59-08:00';
+ /* Black Friday Week ends Wednesday, December 9, 11:59:59 PM Pacific. */
+ const BF_END='2026-12-09T23:59:59-08:00';
  function bfOn(){return Date.now()<=Date.parse(BF_END);}
  const DEADLINE='2026-12-31T23:59:59-05:00';
  const q=new URLSearchParams(location.search);
