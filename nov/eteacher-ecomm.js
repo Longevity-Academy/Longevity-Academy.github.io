@@ -79,10 +79,15 @@ var BLUEPRINT_CLASSES = [{"courseId":170275,"semesterId":2395,"start":"2026-11-2
   /* Black Friday partner add-on (26 Nov 2026): one order, two seats.
    * $158 today ($79 each), then 4 x $288 ($144 each). Only while the sale is on,
    * the promo is active, and the buyer switched the partner add-on on in the popup. */
+  /* 7 Dec 2026: while the Black Friday sale is on (through Dec 9, 11:59:59 PM Pacific) the
+   * monthly order is priced $79 + 4 x $169 here, by this file alone. Before this, a monthly
+   * order fell back to $169 whenever nov/lla-promo.js did not run on the page. */
+  function bfSaleOn(){ return Date.now() <= Date.parse('2026-12-09T23:59:59-08:00'); }
   function bfDuoPartner(){
     try {
       var P = window.LLA_PROMO;
-      if (Date.now() > Date.parse('2026-12-09T23:59:59-08:00') || !(P && P.active)) return null;
+      /* 7 Dec 2026: a missing price file (P undefined) no longer drops the partner seat during the sale. */
+      if (!bfSaleOn() || (P && !P.active)) return null;
       if (sessionStorage.getItem('lla_bf_duo') !== '1') return null;
       var pt = JSON.parse(sessionStorage.getItem('lla_bf_partner') || 'null');
       return (pt && pt.name && pt.email && pt.phone) ? pt : null;
@@ -91,6 +96,7 @@ var BLUEPRINT_CLASSES = [{"courseId":170275,"semesterId":2395,"start":"2026-11-2
   function activePrice(){
     var pl = resolvePlan();
     if (pl === 'monthly' && bfDuoPartner()) return { plan: 'monthly', firstPayment: 158, numberOfPayments: 5, leftToPay: 1152 };
+    if (pl === 'monthly' && bfSaleOn()) return { plan: 'monthly', firstPayment: 79, numberOfPayments: 5, leftToPay: 676 };
     var chosen = CFG.crmPlans[pl] || CFG.crmPlans.monthly;
     return {
       plan: pl,
