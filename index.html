@@ -41,7 +41,7 @@ if(!k)return '';var v='fb.1.'+Date.now()+'.'+k;lp('lla_fbc_v1',JSON.stringify({v
      defer preserves execution after the document and existing configuration. -->
 <script src="assets/nanp-state-autofill.js" defer fetchpriority="high"></script>
 <script src="assets/lla-country.js" defer fetchpriority="high"></script>
-<script src="/nov/eteacher-ecomm.js?v=20261126-duo1" defer fetchpriority="high"></script>
+<script src="/nov/eteacher-ecomm.js?v=20261208-jan" defer fetchpriority="high"></script>
 <script>
 /* Enroll must never fall through to the application form while deferred assets load. */
 (function(){
@@ -12509,7 +12509,7 @@ body.lla-em-open #et-bumpyard-widget { display: none !important; }
 #enrollModal .mock-footer .mock-hint b { color: rgb(11, 27, 51); font-weight: 800; }
 #enrollModal:has(#emStep2.on) #emGo1 { display: none; }
 #enrollModal:has(#emStep1.on) #emGo2 { display: none; }
-#enrollModal .dp-card:has(.dp-late) { display: none; }
+
 #enrollModal .em-screen { padding-bottom: 18px; }
 #enrollModal .em-promo-msg { display: none !important; }
 #enrollModal .mock-promo-lb { display: block; padding: 14px 16px; border-radius: 12px; background: rgb(242, 247, 255); border: 1px solid rgb(207, 224, 255); font-family: Inter, sans-serif; font-style: normal; margin: 22px 0px 10px !important; }
@@ -12774,6 +12774,21 @@ html.mf body#lpRoot:not(#lla-p1) .lla-float-cta.is-visible:not(.mf-hide){visibil
 #enrollModal #bfDuoF .em-in.em-in-err{border-color:#d93025}
 #enrollModal .bf-duo-n{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:#5A6472}
 #enrollModal .bf-duo-n b{color:#111}
+</style>
+
+<style id="lla-dates-jan">
+#enrollModal .dp-cohort{grid-column:1 / span 2;justify-self:start;display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:-2px;padding:4px 10px;border-radius:4px;font:600 14px/1.25 Inter,sans-serif;font-style:normal;letter-spacing:.005em;color:#0B3F9E;background:linear-gradient(180deg,#F6F9FF 0%,#E7EFFF 100%);border:1px solid rgba(30,107,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(11,94,215,.10)}
+#enrollModal .dp-cohort span+span{font-weight:500;color:#33558F}
+#enrollModal .dp-cohort span+span::before{content:"\00B7";margin-right:6px;color:#7FA3E6}
+#enrollModal .dp-note{display:flex;align-items:center;justify-content:flex-start;gap:7px;margin:12px 0 0;font:400 14px/1.4 Inter,sans-serif;font-style:normal;color:#5A6472;text-align:left}
+#enrollModal .dp-note b{font-weight:600;color:#0B1B33}
+#enrollModal .dp-note svg{flex:0 0 16px;width:16px;height:16px;color:#1E6BFF}
+@media (max-width:640px){
+html body#lpRoot #enrollModal .dp-cohort{font-size:11.5px!important;padding:3px 7px!important;margin-top:4px!important;max-width:100%!important;gap:0 5px!important}
+html body#lpRoot #enrollModal .dp-cohort{flex-direction:column!important;align-items:flex-start!important;line-height:1.3!important}
+html body#lpRoot #enrollModal .dp-cohort span+span::before{display:none}
+#enrollModal .dp-note{font-size:13.5px;margin-top:10px;justify-content:center}
+}
 </style>
 </head>
 <body id="lpRoot">
@@ -15791,22 +15806,24 @@ a.lg-buy:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(16,185,129
       <div class="dp" id="dp">
         <div class="dp-tabs" role="tablist" id="dpTabs"></div>
         <div class="dp-list" id="dpList" role="radiogroup" aria-label="Start date"></div>
+        <p class="dp-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Already started? <b>You can still join for 14 days.</b></span></p>
       </div>
       <select class="em-in dp-native" id="emDate" required tabindex="-1" aria-hidden="true">
         <option value="" disabled selected>Select a starting date</option>
-          <option value="Mon Nov 23, 2026 · 8:00 PM EST · 5:00 PM PST · weekly (2026-11-23)" data-start="2026-11-23" data-course-id="170275" data-semester-id="2395" data-month="November" data-wd="Mon" data-day="23" data-mon="Nov" data-et="8:00 PM" data-ct="7:00 PM" data-pt="5:00 PM">Mon Nov 23 · 8:00 PM ET</option>
-<option value="Wed Nov 25, 2026 · 12:00 PM EST · 9:00 AM PST · weekly (2026-11-25)" data-start="2026-11-25" data-course-id="170277" data-semester-id="2395" data-month="November" data-wd="Wed" data-day="25" data-mon="Nov" data-et="12:00 PM" data-ct="11:00 AM" data-pt="9:00 AM">Wed Nov 25 · 12:00 PM ET</option>
-<option value="Wed Dec 9, 2026 · 1:00 PM EST · 10:00 AM PST · weekly (2026-12-09)" data-start="2026-12-09" data-course-id="170773" data-semester-id="2397" data-month="December" data-wd="Wed" data-day="9" data-mon="Dec" data-et="1:00 PM" data-ct="12:00 PM" data-pt="10:00 AM">Wed Dec 9 · 1:00 PM ET</option>
-<option value="Thu Dec 10, 2026 · 8:00 PM EST · 5:00 PM PST · weekly (2026-12-10)" data-start="2026-12-10" data-course-id="170774" data-semester-id="2397" data-month="December" data-wd="Thu" data-day="10" data-mon="Dec" data-et="8:00 PM" data-ct="7:00 PM" data-pt="5:00 PM">Thu Dec 10 · 8:00 PM ET</option>
+<option value="Wed Dec 9, 2026 · 1:00 PM EST · 10:00 AM PST · weekly (2026-12-09)" data-start="2026-12-09" data-seats="4" data-course-id="170773" data-semester-id="2397" data-month="December" data-wd="Wed" data-day="9" data-mon="Dec" data-et="1:00 PM" data-ct="12:00 PM" data-pt="10:00 AM">Wed Dec 9 · 1:00 PM ET</option>
+<option value="Thu Dec 10, 2026 · 8:00 PM EST · 5:00 PM PST · weekly (2026-12-10)" data-start="2026-12-10" data-seats="2" data-course-id="170774" data-semester-id="2397" data-month="December" data-wd="Thu" data-day="10" data-mon="Dec" data-et="8:00 PM" data-ct="7:00 PM" data-pt="5:00 PM">Thu Dec 10 · 8:00 PM ET</option>
+<option value="Sun Jan 10, 2027 · 9:00 PM EST · 6:00 PM PST · weekly (2027-01-10)" data-start="2027-01-10" data-cohort="Weekend cohort|Limited seats" data-course-id="171182" data-semester-id="2401" data-month="January" data-wd="Sun" data-day="10" data-mon="Jan" data-et="9:00 PM" data-ct="8:00 PM" data-pt="6:00 PM">Sun Jan 10 · 9:00 PM ET</option>
+<option value="Wed Jan 20, 2027 · 8:00 PM EST · 5:00 PM PST · weekly (2027-01-20)" data-start="2027-01-20" data-course-id="171186" data-semester-id="2403" data-month="January" data-wd="Wed" data-day="20" data-mon="Jan" data-et="8:00 PM" data-ct="7:00 PM" data-pt="5:00 PM">Wed Jan 20 · 8:00 PM ET</option>
+<option value="Tue Jan 26, 2027 · 11:00 AM EST · 8:00 AM PST · weekly (2027-01-26)" data-start="2027-01-26" data-course-id="171184" data-semester-id="2402" data-month="January" data-wd="Tue" data-day="26" data-mon="Jan" data-et="11:00 AM" data-ct="10:00 AM" data-pt="8:00 AM">Tue Jan 26 · 11:00 AM ET</option>
       </select>
       <script>
       (function(){try{
         var sel=document.getElementById('emDate'),tabs=document.getElementById('dpTabs'),list=document.getElementById('dpList'),tv=document.getElementById('emTimeVal');
         var t=new Date(),today=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
-        /* Late join allowed: a start date stays open until 7 days after the first lesson (start + 6 days inclusive). */
+        /* Late join allowed: a start date stays open until 14 days after the first lesson. */
         var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-        Array.prototype.slice.call(sel.querySelectorAll('option[data-start]')).forEach(function(o){if(o.hasAttribute('data-soldout'))return;var p=o.getAttribute('data-start').split('-');var last=new Date(+p[0],+p[1]-1,+p[2]+6);o.setAttribute('data-lastlabel',MN[last.getMonth()]+' '+last.getDate());if(today>iso(last))o.remove();});
+        Array.prototype.slice.call(sel.querySelectorAll('option[data-start]')).forEach(function(o){if(o.hasAttribute('data-soldout'))return;var p=o.getAttribute('data-start').split('-');var last=new Date(+p[0],+p[1]-1,+p[2]+14);o.setAttribute('data-lastlabel',MN[last.getMonth()]+' '+last.getDate());if(today>iso(last))o.remove();});
         var opts=Array.prototype.slice.call(sel.querySelectorAll('option[data-start]'));
         var months=[];opts.forEach(function(o){var m=o.getAttribute('data-month');if(months.indexOf(m)<0)months.push(m);});
         var cur=months.indexOf('October')>=0?'October':months[0];/* 20261126: open on the first month that still has a class that has not started, so a start date is always pre-selected */try{var _up=opts.filter(function(o){return !o.disabled&&!o.hasAttribute('data-soldout')&&o.getAttribute('data-start')>=today;})[0];if(_up)cur=_up.getAttribute('data-month');}catch(e){}
@@ -15829,7 +15846,7 @@ a.lg-buy:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(16,185,129
             var _h=parseInt(o.getAttribute('data-et'),10),evening=/PM/.test(o.getAttribute('data-et'))&&_h!==12&&_h>=5;
             c.innerHTML='<span class="dp-date"><span class="dp-wd">'+o.getAttribute('data-wd')+'</span><span class="dp-day">'+o.getAttribute('data-mon')+' '+o.getAttribute('data-day')+'</span></span>'
               +'<span class="dp-times"><span class="dp-et">'+o.getAttribute('data-et').replace(/\s*(AM|PM)/i,function(_,x){return x.toLowerCase();})+' - '+endTime(o.getAttribute('data-et'))+' <small>EST</small></span><span class="dp-alt">'+o.getAttribute('data-pt')+' PST</span></span>'
-              +(soldout?'<span class="dp-seats">SOLD OUT</span>':(o.getAttribute('data-start')<today?'<span class="dp-late">Started · join by '+o.getAttribute('data-lastlabel')+'</span>':''))+'<span class="dp-check" aria-hidden="true"></span>';
+              +(soldout?'<span class="dp-seats">SOLD OUT</span>':((o.getAttribute('data-seats')?'<span class="dp-seats">'+o.getAttribute('data-seats')+' seats left</span>':'')+(o.getAttribute('data-cohort')?'<span class="dp-cohort"><span>'+o.getAttribute('data-cohort').split('|')[0]+'</span><span>'+o.getAttribute('data-cohort').split('|')[1]+'</span></span>':'')+(o.getAttribute('data-start')<today?'<span class="dp-late">Join until '+o.getAttribute('data-lastlabel')+'</span>':'')))+'<span class="dp-check" aria-hidden="true"></span>';
             if(!o.disabled)c.addEventListener('click',function(){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));render();});
             list.appendChild(c);
           });
@@ -15947,10 +15964,10 @@ a.lg-buy:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(16,185,129
       (function(){try{
         var sel=document.getElementById('emDate'),tabs=document.getElementById('dpTabs'),list=document.getElementById('dpList'),tv=document.getElementById('emTimeVal');
         var t=new Date(),today=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
-        /* Late join allowed: a start date stays open until 7 days after the first lesson (start + 6 days inclusive). */
+        /* Late join allowed: a start date stays open until 14 days after the first lesson. */
         var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-        Array.prototype.slice.call(sel.querySelectorAll('option[data-start]')).forEach(function(o){if(o.hasAttribute('data-soldout'))return;var p=o.getAttribute('data-start').split('-');var last=new Date(+p[0],+p[1]-1,+p[2]+6);o.setAttribute('data-lastlabel',MN[last.getMonth()]+' '+last.getDate());if(today>iso(last))o.remove();});
+        Array.prototype.slice.call(sel.querySelectorAll('option[data-start]')).forEach(function(o){if(o.hasAttribute('data-soldout'))return;var p=o.getAttribute('data-start').split('-');var last=new Date(+p[0],+p[1]-1,+p[2]+14);o.setAttribute('data-lastlabel',MN[last.getMonth()]+' '+last.getDate());if(today>iso(last))o.remove();});
         var opts=Array.prototype.slice.call(sel.querySelectorAll('option[data-start]'));
         var months=[];opts.forEach(function(o){var m=o.getAttribute('data-month');if(months.indexOf(m)<0)months.push(m);});
         var cur=months.indexOf('October')>=0?'October':months[0];/* 20261126: open on the first month that still has a class that has not started, so a start date is always pre-selected */try{var _up=opts.filter(function(o){return !o.disabled&&!o.hasAttribute('data-soldout')&&o.getAttribute('data-start')>=today;})[0];if(_up)cur=_up.getAttribute('data-month');}catch(e){}
@@ -15973,7 +15990,7 @@ a.lg-buy:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(16,185,129
             var _h=parseInt(o.getAttribute('data-et'),10),evening=/PM/.test(o.getAttribute('data-et'))&&_h!==12&&_h>=5;
             c.innerHTML='<span class="dp-date"><span class="dp-wd">'+o.getAttribute('data-wd')+'</span><span class="dp-day">'+o.getAttribute('data-mon')+' '+o.getAttribute('data-day')+'</span></span>'
               +'<span class="dp-times"><span class="dp-et">'+o.getAttribute('data-et').replace(/\s*(AM|PM)/i,function(_,x){return x.toLowerCase();})+' - '+endTime(o.getAttribute('data-et'))+' <small>EST</small></span><span class="dp-alt">'+o.getAttribute('data-pt')+' PST</span></span>'
-              +(soldout?'<span class="dp-seats">SOLD OUT</span>':(o.getAttribute('data-start')<today?'<span class="dp-late">Started · join by '+o.getAttribute('data-lastlabel')+'</span>':''))+'<span class="dp-check" aria-hidden="true"></span>';
+              +(soldout?'<span class="dp-seats">SOLD OUT</span>':((o.getAttribute('data-seats')?'<span class="dp-seats">'+o.getAttribute('data-seats')+' seats left</span>':'')+(o.getAttribute('data-cohort')?'<span class="dp-cohort"><span>'+o.getAttribute('data-cohort').split('|')[0]+'</span><span>'+o.getAttribute('data-cohort').split('|')[1]+'</span></span>':'')+(o.getAttribute('data-start')<today?'<span class="dp-late">Join until '+o.getAttribute('data-lastlabel')+'</span>':'')))+'<span class="dp-check" aria-hidden="true"></span>';
             if(!o.disabled)c.addEventListener('click',function(){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));render();});
             list.appendChild(c);
           });
@@ -16474,7 +16491,7 @@ a.lg-buy:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(16,185,129
 })();
 
 </script>
-<script src="assets/mf/pd/november-zones.js?v=20261117-dec"></script>
+<script src="assets/mf/pd/november-zones.js?v=20261208-jan"></script>
 <script>
 /* LLA CTA events for www.longevitylifeacademy.com, copied from the pages.dev funnel (Omri, 6 Nov 2026: "all dot dev tracking").
  * What pages.dev sends and the .com did not:
