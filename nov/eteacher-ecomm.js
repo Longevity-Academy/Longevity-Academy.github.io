@@ -79,10 +79,10 @@ var BLUEPRINT_CLASSES = [{"courseId":170275,"semesterId":2395,"start":"2026-11-2
   /* Black Friday partner add-on (26 Nov 2026): one order, two seats.
    * $158 today ($79 each), then 4 x $288 ($144 each). Only while the sale is on,
    * the promo is active, and the buyer switched the partner add-on on in the popup. */
-  /* 7 Dec 2026: while the Black Friday sale is on (through Dec 9, 11:59:59 PM Pacific) the
+  /* 7 Dec 2026: while the Black Friday sale is on (through Dec 16, 11:59:59 PM Pacific) the
    * monthly order is priced $79 + 4 x $169 here, by this file alone. Before this, a monthly
    * order fell back to $169 whenever nov/lla-promo.js did not run on the page. */
-  function bfSaleOn(){ return Date.now() <= Date.parse('2026-12-09T23:59:59-08:00'); }
+  function bfSaleOn(){ return Date.now() <= Date.parse('2026-12-16T23:59:59-08:00'); }
   function bfDuoPartner(){
     try {
       var P = window.LLA_PROMO;
