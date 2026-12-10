@@ -1515,6 +1515,11 @@ async function initAirwallex(){
         try { sessionStorage.setItem('lla_noskip_'+ids.orderid,'1'); } catch(_e){}
         try { var _pc2 = _awxOpts.payment_consent || {}; el.update({ recurringOptions: { next_triggered_by: _pc2.next_triggered_by || 'merchant', merchant_trigger_reason: _pc2.merchant_trigger_reason || 'unscheduled', currency: _awxOpts.currency || 'USD' } }); } catch(_e){ try { console.warn('AWX_UPDATE_FAILED', String(_e && _e.message)); } catch(_e2){} }
       }
+      if (String(_er.code || '') === 'authentication_declined') {
+        /* 10 Dec 2026: bank verification did not go through. Plain words: not charged, try again. Card fields stay. */
+        setStatus('Your bank did not confirm this payment, so you were not charged. Press Pay again and approve it in your bank app or text message, or use another card.', '#c33');
+        return;
+      }
       if (_msg) {
         setStatus(_msg + ' You can correct the details or use another card.', '#c33');
         return;
