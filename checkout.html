@@ -649,6 +649,30 @@ html.lla-vip-eligible .sum-note.lla-vip-row{display:block!important}
         <div class="pay-body">
           <!-- Google Pay: rendered by the Airwallex Drop-In itself (googlepay method), not a site-level button. -->
 
+          <!-- 10 Dec 2026: moved above the card box (was below it) so the address is filled before the card. Billing address + CGM sensor shipping. Persisted to sessionStorage/localStorage (lla_address_v1). -->
+          <div class="lla-address" id="llaAddress">
+            <div class="f-lbl">Billing address</div>
+            <div class="lla-addr-grid">
+              <input class="input" type="text" id="billStreet" name="billing_street" autocomplete="billing street-address" placeholder="Street address" aria-label="Billing street address" />
+              <input class="input" type="text" id="billCity" name="billing_city" autocomplete="billing address-level2" placeholder="City" aria-label="Billing city" />
+              <div class="lla-addr-row">
+                <input class="input" type="text" id="billState" name="billing_state" autocomplete="billing address-level1" placeholder="State" aria-label="Billing state" />
+                <input class="input" type="text" id="billZip" name="billing_zip" autocomplete="billing postal-code" inputmode="numeric" placeholder="ZIP" aria-label="Billing ZIP code" />
+              </div>
+            </div>
+            <label class="lla-ship-same"><input type="checkbox" id="shipSame" checked /> <span>Ship CGM sensor to my billing address</span></label>
+            <div class="lla-ship-alt" id="shipAlt" hidden>
+              <div class="f-lbl">Shipping address for your CGM sensor</div>
+              <div class="lla-addr-grid">
+                <input class="input" type="text" id="shipStreet" name="shipping_street" autocomplete="shipping street-address" placeholder="Street address" aria-label="Shipping street address" />
+                <input class="input" type="text" id="shipCity" name="shipping_city" autocomplete="shipping address-level2" placeholder="City" aria-label="Shipping city" />
+                <div class="lla-addr-row">
+                  <input class="input" type="text" id="shipState" name="shipping_state" autocomplete="shipping address-level1" placeholder="State" aria-label="Shipping state" />
+                  <input class="input" type="text" id="shipZip" name="shipping_zip" autocomplete="shipping postal-code" inputmode="numeric" placeholder="ZIP" aria-label="Shipping ZIP code" />
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="f-lbl" id="payLbl">Card or PayPal</div><script>try{if(document.documentElement.classList.contains('lla-no-paypal'))document.getElementById('payLbl').textContent='Card';}catch(e){}</script>
           <!-- Airwallex Drop-In mount (real card entry, wired to eTeacher's Airwallex account) -->
           <div id="awx-wrap" style="position:relative"><!-- 23 Nov 2026: site-owned wrapper; holds the loading block over the box while Airwallex draws the form -->
@@ -673,30 +697,6 @@ html.lla-vip-eligible .sum-note.lla-vip-row{display:block!important}
           </div>
           </div>
           <div id="awx-status" style="font-size:13px;color:var(--ink-3);margin:6px 0 8px"></div>
-          <!-- Billing address + CGM sensor shipping. Persisted to sessionStorage/localStorage (lla_address_v1). -->
-          <div class="lla-address" id="llaAddress">
-            <div class="f-lbl">Billing address</div>
-            <div class="lla-addr-grid">
-              <input class="input" type="text" id="billStreet" name="billing_street" autocomplete="billing street-address" placeholder="Street address" aria-label="Billing street address" />
-              <input class="input" type="text" id="billCity" name="billing_city" autocomplete="billing address-level2" placeholder="City" aria-label="Billing city" />
-              <div class="lla-addr-row">
-                <input class="input" type="text" id="billState" name="billing_state" autocomplete="billing address-level1" placeholder="State" aria-label="Billing state" />
-                <input class="input" type="text" id="billZip" name="billing_zip" autocomplete="billing postal-code" inputmode="numeric" placeholder="ZIP" aria-label="Billing ZIP code" />
-              </div>
-            </div>
-            <label class="lla-ship-same"><input type="checkbox" id="shipSame" checked /> <span>Ship CGM sensor to my billing address</span></label>
-            <div class="lla-ship-alt" id="shipAlt" hidden>
-              <div class="f-lbl">Shipping address for your CGM sensor</div>
-              <div class="lla-addr-grid">
-                <input class="input" type="text" id="shipStreet" name="shipping_street" autocomplete="shipping street-address" placeholder="Street address" aria-label="Shipping street address" />
-                <input class="input" type="text" id="shipCity" name="shipping_city" autocomplete="shipping address-level2" placeholder="City" aria-label="Shipping city" />
-                <div class="lla-addr-row">
-                  <input class="input" type="text" id="shipState" name="shipping_state" autocomplete="shipping address-level1" placeholder="State" aria-label="Shipping state" />
-                  <input class="input" type="text" id="shipZip" name="shipping_zip" autocomplete="shipping postal-code" inputmode="numeric" placeholder="ZIP" aria-label="Shipping ZIP code" />
-                </div>
-              </div>
-            </div>
-          </div>
           <script>
             (function(){
               var KEY='lla_address_v1';
@@ -1419,9 +1419,8 @@ async function initAirwallex(){
       _orderReadyResolve({ ids: ids, amount: amount, paymentId: paymentId });
       return;
     }
-    /* 10 Dec 2026: a billing address already saved on this device (typed on this page earlier) is sent to
-     * Airwallex with the card (it was sent empty). Read once, when the card box is built; the card box is
-     * never updated afterwards. Only when street, city, state and ZIP are all filled; otherwise nothing changes. */
+    /* 10 Dec 2026: the billing address the buyer types on this page is sent to Airwallex with the card
+     * (it was sent empty). Only when street, city, state and ZIP are all filled; otherwise nothing changes. */
     function _llaBilling(){
       try {
         var _a = window.__llaAddress && window.__llaAddress(), _b = _a && _a.billing;
@@ -1433,6 +1432,14 @@ async function initAirwallex(){
         var _ph = String(d.MobilePhone || d.HomePhone || ''); if (_ph) _r.phone_number = _ph;
         return _r;
       } catch(_e){ return null; }
+    }
+    function _llaBillingWatch(el){
+      try {
+        ['billStreet','billCity','billState','billZip'].forEach(function(id){
+          var e = document.getElementById(id); if (!e) return;
+          e.addEventListener('change', function(){ try { var _b = _llaBilling(); if (_b && !_paymentConfirmed) el.update({ billing: _b }); } catch(_e){} });
+        });
+      } catch(_e){}
     }
     function _llaBuildDropIn(skip){
       var o = Object.assign({}, _awxOpts, {
@@ -1487,6 +1494,7 @@ async function initAirwallex(){
     var dropIn = await _llaBuildDropIn(_llaSkipActive);
     if (!dropIn) throw new Error('createElement returned null - SDK could not build dropIn');
     dropIn.mount(mountEl);
+    _llaBillingWatch(dropIn);
     if (awxEnv !== 'demo') setStatus('');
 
     _orderReadyResolve({ ids: ids, amount: amount, paymentId: paymentId });
