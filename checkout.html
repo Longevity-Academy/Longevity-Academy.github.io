@@ -1157,7 +1157,7 @@ async function initAirwallex(){
         throw new Error('CHECKOUT_DETAILS_UNAVAILABLE');
       }
       raw = await r.text();
-      if (r.status === 500 && String(raw).trim() === 'Error parsing response. Content: Order first payment has been paid!.') {
+      if (r.status === 500 && /Order first payment has been paid/i.test(String(raw))) {
         var paidLoading = document.getElementById('awx-loading'); if (paidLoading) paidLoading.style.display = 'none';
         document.getElementById('awx-dropin').innerHTML = '<div role="status" style="padding:18px 4px;line-height:1.55">The first payment for this order has already been paid. Do not pay again. Your order number is <strong>' + String(ids.orderid).replace(/[^0-9]/g, '') + '</strong>.</div>';
         document.getElementById('proceed').style.display = 'none';
