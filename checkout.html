@@ -1518,7 +1518,7 @@ async function initAirwallex(){
       }
       if (String(_er.code || '') === 'authentication_declined') {
         /* 10 Dec 2026: bank verification did not go through. Plain words: not charged, try again. Card fields stay. */
-        setStatus('Your bank did not confirm this payment, so you were not charged. Press Pay again and approve it in your bank app or text message, or use another card.', '#c33');
+        setStatus('Your bank did not confirm this payment, so you were not charged. Press Proceed to try again, or use another card.', '#c33');
         return;
       }
       if (_msg) {
@@ -1611,6 +1611,20 @@ if (window.LLA_ECOMM && window.LLA_ECOMM.config && window.LLA_ECOMM.config.mode 
   if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(w,anchor.nextSibling);}else{document.body.insertBefore(w,document.body.firstChild);}
 }catch(e){}})();
 </script>
+<script>/* 13 Dec 2026: the plan box says when the Black Friday price ends. Same end as BF_END in nov/lla-promo.js (keep both in step). Shown only on the $79 (or 2-seat $158) monthly order and only while the sale is on. Display only: no price, order, payment or tracking code is touched. */
+(function(){try{
+  var END=Date.parse('2026-12-16T23:59:59-08:00');
+  function left(){var d=Math.max(0,END-Date.now()),D=Math.floor(d/864e5),H=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4),S=Math.floor(d%6e4/1e3);function p(n){return(n<10?'0':'')+n}return D+'d '+p(H)+'h '+p(M)+'m '+p(S)+'s'}
+  function tick(){
+    var e=document.getElementById('psBfEnd');
+    var v=document.querySelector('#planSummary .ps-v');
+    var on=Date.now()<=END&&v&&/\$(79|158)\.00 today/.test(v.textContent);
+    if(!on){if(e)e.remove();return;}
+    if(!e){e=document.createElement('div');e.id='psBfEnd';e.style.cssText='margin-top:8px;font:600 13px/1.4 Inter,sans-serif;color:#0B1B33';e.innerHTML='Black Friday price ends in <b data-bf-left style="font-variant-numeric:tabular-nums"></b>';v.parentNode.appendChild(e);}
+    e.querySelector('[data-bf-left]').textContent=left();
+  }
+  tick();setInterval(tick,1000);
+}catch(e){}})();</script>
 <script>/* v58: session time mirrors the buyer's Step 2 pick */
 (function(){function apply(){try{var sd=sessionStorage.getItem('lla_start_date')||'';var el=document.getElementById('sessionTimeVal');if(el&&sd){el.textContent=sd.replace(/\s*\(CRM:[^)]*\)/,'').replace(/\s*·\s*weekly\s*\([^)]*\)\s*$/,'').replace(/\s*\((\d{4}-\d{2}-\d{2})\)\s*$/,'');}var hj=document.getElementById('awx-julie-hold');if(hj&&sd){var m=sd.match(/^(\w{3} \w{3} \d{1,2})/);if(m){hj.textContent='Your seat is held for 15 minutes.';}}}catch(e){}}
 apply();document.addEventListener('DOMContentLoaded',apply);setTimeout(apply,800);setTimeout(apply,2500);})();</script>
