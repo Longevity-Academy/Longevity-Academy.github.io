@@ -1518,7 +1518,7 @@ async function initAirwallex(){
       }
       if (String(_er.code || '') === 'authentication_declined') {
         /* 10 Dec 2026: bank verification did not go through. Plain words: not charged, try again. Card fields stay. */
-        setStatus('Your bank did not confirm this payment, so you were not charged. If you see an Apple Pay or Google Pay button above, pay with it. Otherwise press Proceed to try again, or use another card.', '#c33');
+        setStatus('Your bank did not confirm this payment, so you were not charged. Press Proceed to try again, or use another card.', '#c33');
         return;
       }
       if (_msg) {
@@ -1530,7 +1530,7 @@ async function initAirwallex(){
     }
     _llaWire(dropIn);
     try { dropIn.on('clickConfirmButton', function(){ try { window.LLA_META.track('Pay_Click', { order_id: String(ids.orderid) }); } catch(_e){} }); } catch(_e){}
-    dropIn.on('ready', function(){ try { _llaLdOff(); } catch(_e){} if (_paymentConfirmed) return; var _n=false; try{_n=sessionStorage.getItem('lla_noskip_notice')==='1'; sessionStorage.removeItem('lla_noskip_notice');}catch(_e){} setStatus(_n ? 'Please enter your card details again to complete your payment.' : (awxEnv === 'demo' ? 'Sandbox ready — test card 4035 5010 0000 0008, any future date, any CVC.' : ''), _n ? '#c33' : undefined); });
+    dropIn.on('ready', function(){ try { _llaLdOff(); } catch(_e){} if (_paymentConfirmed) return; try { sessionStorage.removeItem('lla_load_retry'); } catch(_e){} /* 13 Dec 2026: on phones the card fields and the Proceed button sat below the first screen. Scroll once so the whole card box is on screen. Display only. */ try { if (window.innerWidth <= 640 && !window.__llaPayScrolled) { window.__llaPayScrolled = true; setTimeout(function(){ try { var _b = mountEl.getBoundingClientRect(); if (_b.bottom > window.innerHeight) window.scrollTo({ top: Math.max(0, Math.round(_b.top + window.pageYOffset - 44)), behavior: 'smooth' }); } catch(_e){} }, 350); } } catch(_e){} var _n=false; try{_n=sessionStorage.getItem('lla_noskip_notice')==='1'; sessionStorage.removeItem('lla_noskip_notice');}catch(_e){} setStatus(_n ? 'Please enter your card details again to complete your payment.' : (awxEnv === 'demo' ? 'Sandbox ready — test card 4035 5010 0000 0008, any future date, any CVC.' : ''), _n ? '#c33' : undefined); });
 
     // Manual pay button also submits the drop-in
     document.getElementById('proceed').addEventListener('click', function(){
@@ -1577,7 +1577,32 @@ async function initAirwallex(){
       return;
     }
     var failedLoading = document.getElementById('awx-loading'); if (failedLoading) failedLoading.style.display = 'none';
-    setStatus('We could not load the payment form for this order. No replacement order was created. Please contact advisor@longevitylifeacademy.com before retrying payment.', '#c33');
+    /* 13 Dec 2026: a failed load used to end on a red line, with no record and no way forward.
+     * Now: the failure is recorded (LoadErr_<reason>), the page reloads by itself up to twice when
+     * this browser already holds the order (same order, never a new one), and if it still fails the
+     * buyer gets a Try again button. */
+    var _llaCode = String((e && e.message) || 'unknown').replace(/\(intent.*$/, '').replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 40);
+    try { window.LLA_META.track('LoadErr_' + _llaCode, {}); } catch(_e){}
+    var _llaHas = false; try { var _li = window.LLA_ECOMM.getCheckoutIds(); _llaHas = !!(_li && _li.stid && _li.orderid); } catch(_e){}
+    var _llaTry = 9; try { _llaTry = Number(sessionStorage.getItem('lla_load_retry') || 0); } catch(_e){}
+    if (_llaHas && _llaTry < 2) {
+      try { sessionStorage.setItem('lla_load_retry', String(_llaTry + 1)); } catch(_e){}
+      setStatus('Loading your secure payment form...');
+      setTimeout(function(){ location.reload(); }, 1500);
+      console.error(e);
+      return;
+    }
+    setStatus('The payment form did not load. You have not been charged.', '#c33');
+    try {
+      var _llaSt = document.getElementById('awx-status');
+      if (_llaSt && !document.getElementById('llaRetry')) {
+        var _llaBtn = document.createElement('button');
+        _llaBtn.id = 'llaRetry'; _llaBtn.type = 'button'; _llaBtn.textContent = 'Try again';
+        _llaBtn.style.cssText = 'display:block;width:100%;margin:12px 0 0;padding:14px 16px;border:0;border-radius:8px;background:#006EFF;color:#fff;font:700 16px/1.2 inherit;cursor:pointer';
+        _llaBtn.onclick = function(){ try { sessionStorage.removeItem('lla_load_retry'); } catch(_e){} location.reload(); };
+        _llaSt.parentNode.insertBefore(_llaBtn, _llaSt.nextSibling);
+      }
+    } catch(_e){}
     console.error(e);
   }
 }
