@@ -568,7 +568,8 @@ html.lla-vip-eligible .sum-row.lla-vip-row{display:flex!important}
 html.lla-vip-eligible .sum-note.lla-vip-row{display:block!important}
 .sum-row.lla-vip-row{border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
 .sum-row.lla-vip-row .v b{color:var(--ink);font-weight:800;margin-left:6px}
-</style><link rel="stylesheet" href="../guest-mobile.css?v=20261027-mobile4"><link rel="stylesheet" href="assets/checkout-trust.css?v=20261108-tp"><link rel="stylesheet" href="assets/lla-type-quality.css?v=20261106-2"><link rel="stylesheet" href="assets/lla-cta-fa.css?v=20261109-b1"></head>
+</style><link rel="stylesheet" href="../guest-mobile.css?v=20261027-mobile4"><link rel="stylesheet" href="assets/checkout-trust.css?v=20261108-tp"><link rel="stylesheet" href="assets/lla-type-quality.css?v=20261106-2"><link rel="stylesheet" href="assets/lla-cta-fa.css?v=20261109-b1"><style id="lla-cardbox-phone-20261213">/* 13 Dec 2026: phones only. Card box uses the full width of the payment panel so more of the card-number field takes a tap (the card logos inside the processor form cover a fixed 136px on the right). Layout only. */@media (max-width:480px){#awx-wrap{margin-left:-17px;margin-right:-17px}#awx-dropin{padding-left:0!important;padding-right:0!important}#awx-dropin>div{padding-left:12px!important;padding-right:12px!important}}</style>
+</head>
 <body>
 
 <header class="co-head">
@@ -1157,7 +1158,7 @@ async function initAirwallex(){
         throw new Error('CHECKOUT_DETAILS_UNAVAILABLE');
       }
       raw = await r.text();
-      if (r.status === 500 && String(raw).trim() === 'Error parsing response. Content: Order first payment has been paid!.') {
+      if (r.status === 500 && /Order first payment has been paid/i.test(String(raw))) {
         var paidLoading = document.getElementById('awx-loading'); if (paidLoading) paidLoading.style.display = 'none';
         document.getElementById('awx-dropin').innerHTML = '<div role="status" style="padding:18px 4px;line-height:1.55">The first payment for this order has already been paid. Do not pay again. Your order number is <strong>' + String(ids.orderid).replace(/[^0-9]/g, '') + '</strong>.</div>';
         document.getElementById('proceed').style.display = 'none';
@@ -1447,7 +1448,7 @@ async function initAirwallex(){
           if (_llaFastState.dead) return;
           _llaFastKill();
           mountEl.innerHTML = ''; mountEl.style.cssText = 'min-height:220px;border:1px solid #D5DCE6;border-radius:7px;padding:12px;margin-bottom:14px;background:#fff';
-          Promise.resolve(_llaBuildDropIn(_llaSkipActive)).then(function(el){ el.mount(mountEl); _llaWire(el); try { el.on('clickConfirmButton', function(){ try { window.LLA_META.track('Pay_Click', { order_id: String(ids.orderid) }); } catch(_e){} }); } catch(_e){} }).catch(function(){});
+          Promise.resolve(_llaBuildDropIn(_llaSkipActive)).then(function(el){ el.mount(mountEl); _llaWire(el); try { el.on('clickConfirmButton', function(){ try { window.__llaPayPressed = true; } catch(_e){} try { window.LLA_META.track('Pay_Click', { order_id: String(ids.orderid) }); } catch(_e){} }); } catch(_e){} }).catch(function(){});
         } });
       /* Wallets (Apple Pay / Google Pay) stay available: the same CRM options, wallet methods only, drawn
          under the card field in the background. It never blocks the card field. Card stays in the fast field. */
@@ -1515,6 +1516,11 @@ async function initAirwallex(){
         try { sessionStorage.setItem('lla_noskip_'+ids.orderid,'1'); } catch(_e){}
         try { var _pc2 = _awxOpts.payment_consent || {}; el.update({ recurringOptions: { next_triggered_by: _pc2.next_triggered_by || 'merchant', merchant_trigger_reason: _pc2.merchant_trigger_reason || 'unscheduled', currency: _awxOpts.currency || 'USD' } }); } catch(_e){ try { console.warn('AWX_UPDATE_FAILED', String(_e && _e.message)); } catch(_e2){} }
       }
+      if (String(_er.code || '') === 'authentication_declined') {
+        /* 10 Dec 2026: bank verification did not go through. Plain words: not charged, try again. Card fields stay. */
+        setStatus('Your bank did not confirm this payment, so you were not charged. Press Proceed to try again, or use another card.', '#c33');
+        return;
+      }
       if (_msg) {
         setStatus(_msg + ' You can correct the details or use another card.', '#c33');
         return;
@@ -1523,8 +1529,8 @@ async function initAirwallex(){
     });
     }
     _llaWire(dropIn);
-    try { dropIn.on('clickConfirmButton', function(){ try { window.LLA_META.track('Pay_Click', { order_id: String(ids.orderid) }); } catch(_e){} }); } catch(_e){}
-    dropIn.on('ready', function(){ try { _llaLdOff(); } catch(_e){} if (_paymentConfirmed) return; var _n=false; try{_n=sessionStorage.getItem('lla_noskip_notice')==='1'; sessionStorage.removeItem('lla_noskip_notice');}catch(_e){} setStatus(_n ? 'Please enter your card details again to complete your payment.' : (awxEnv === 'demo' ? 'Sandbox ready — test card 4035 5010 0000 0008, any future date, any CVC.' : ''), _n ? '#c33' : undefined); });
+    try { dropIn.on('clickConfirmButton', function(){ try { window.__llaPayPressed = true; } catch(_e){} try { window.LLA_META.track('Pay_Click', { order_id: String(ids.orderid) }); } catch(_e){} }); } catch(_e){}
+    dropIn.on('ready', function(){ try { _llaLdOff(); } catch(_e){} if (_paymentConfirmed) return; try { sessionStorage.removeItem('lla_load_retry'); } catch(_e){} /* 13 Dec 2026: on phones the card fields and the Proceed button sat below the first screen. Scroll once so the whole card box is on screen. Display only. */ try { if (window.innerWidth <= 640 && !window.__llaPayScrolled) { window.__llaPayScrolled = true; setTimeout(function(){ try { var _b = mountEl.getBoundingClientRect(); if (_b.bottom > window.innerHeight) window.scrollTo({ top: Math.max(0, Math.round(_b.top + window.pageYOffset - 44)), behavior: 'smooth' }); } catch(_e){} }, 350); } } catch(_e){} var _n=false; try{_n=sessionStorage.getItem('lla_noskip_notice')==='1'; sessionStorage.removeItem('lla_noskip_notice');}catch(_e){} setStatus(_n ? 'Please enter your card details again to complete your payment.' : (awxEnv === 'demo' ? 'Sandbox ready — test card 4035 5010 0000 0008, any future date, any CVC.' : ''), _n ? '#c33' : undefined); });
 
     // Manual pay button also submits the drop-in
     document.getElementById('proceed').addEventListener('click', function(){
@@ -1571,7 +1577,38 @@ async function initAirwallex(){
       return;
     }
     var failedLoading = document.getElementById('awx-loading'); if (failedLoading) failedLoading.style.display = 'none';
-    setStatus('We could not load the payment form for this order. No replacement order was created. Please contact advisor@longevitylifeacademy.com before retrying payment.', '#c33');
+    /* 13 Dec 2026: a failed load used to end on a red line, with no record and no way forward.
+     * Now: the failure is recorded (LoadErr_<reason>), the page reloads by itself up to twice when
+     * this browser already holds the order (same order, never a new one), and if it still fails the
+     * buyer gets a Try again button. */
+    var _llaCode = String((e && e.message) || 'unknown').replace(/\(intent.*$/, '').replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 40);
+    try { window.LLA_META.track('LoadErr_' + _llaCode, {}); } catch(_e){}
+    var _llaHas = false; try { var _li = window.LLA_ECOMM.getCheckoutIds(); _llaHas = !!(_li && _li.stid && _li.orderid); } catch(_e){}
+    var _llaTry = 9; try { _llaTry = Number(sessionStorage.getItem('lla_load_retry') || 0); } catch(_e){}
+    /* Double-charge guard: once Pay was pressed or a payment was confirmed on this page, never reload or offer Try again. */
+    if (_paymentConfirmed || window.__llaPayPressed) {
+      setStatus('We could not confirm the payment status. Please check with your payment provider or support before trying another payment.', '#c33');
+      console.error(e);
+      return;
+    }
+    if (_llaHas && _llaTry < 2) {
+      try { sessionStorage.setItem('lla_load_retry', String(_llaTry + 1)); } catch(_e){}
+      setStatus('Loading your secure payment form...');
+      setTimeout(function(){ location.reload(); }, 1500);
+      console.error(e);
+      return;
+    }
+    setStatus('The payment form did not load. You have not been charged.', '#c33');
+    try {
+      var _llaSt = document.getElementById('awx-status');
+      if (_llaSt && !document.getElementById('llaRetry')) {
+        var _llaBtn = document.createElement('button');
+        _llaBtn.id = 'llaRetry'; _llaBtn.type = 'button'; _llaBtn.textContent = 'Try again';
+        _llaBtn.style.cssText = 'display:block;width:100%;margin:12px 0 0;padding:14px 16px;border:0;border-radius:8px;background:#006EFF;color:#fff;font:700 16px/1.2 inherit;cursor:pointer';
+        _llaBtn.onclick = function(){ try { sessionStorage.removeItem('lla_load_retry'); } catch(_e){} location.reload(); };
+        _llaSt.parentNode.insertBefore(_llaBtn, _llaSt.nextSibling);
+      }
+    } catch(_e){}
     console.error(e);
   }
 }
@@ -1605,6 +1642,20 @@ if (window.LLA_ECOMM && window.LLA_ECOMM.config && window.LLA_ECOMM.config.mode 
   if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(w,anchor.nextSibling);}else{document.body.insertBefore(w,document.body.firstChild);}
 }catch(e){}})();
 </script>
+<script>/* 13 Dec 2026: the plan box says when the Black Friday price ends. Same end as BF_END in nov/lla-promo.js (keep both in step). Shown only on the $79 (or 2-seat $158) monthly order and only while the sale is on. Display only: no price, order, payment or tracking code is touched. */
+(function(){try{
+  var END=Date.parse('2026-12-16T23:59:59-08:00');
+  function left(){var d=Math.max(0,END-Date.now()),D=Math.floor(d/864e5),H=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4),S=Math.floor(d%6e4/1e3);function p(n){return(n<10?'0':'')+n}return D+'d '+p(H)+'h '+p(M)+'m '+p(S)+'s'}
+  function tick(){
+    var e=document.getElementById('psBfEnd');
+    var v=document.querySelector('#planSummary .ps-v');
+    var on=Date.now()<=END&&v&&/\$(79|158)\.00 today/.test(v.textContent);
+    if(!on){if(e)e.remove();return;}
+    if(!e){e=document.createElement('div');e.id='psBfEnd';e.style.cssText='margin-top:8px;font:600 13px/1.4 Inter,sans-serif;color:#0B1B33';e.innerHTML='Black Friday price ends in <b data-bf-left style="font-variant-numeric:tabular-nums"></b>';v.parentNode.appendChild(e);}
+    e.querySelector('[data-bf-left]').textContent=left();
+  }
+  tick();setInterval(tick,1000);
+}catch(e){}})();</script>
 <script>/* v58: session time mirrors the buyer's Step 2 pick */
 (function(){function apply(){try{var sd=sessionStorage.getItem('lla_start_date')||'';var el=document.getElementById('sessionTimeVal');if(el&&sd){el.textContent=sd.replace(/\s*\(CRM:[^)]*\)/,'').replace(/\s*·\s*weekly\s*\([^)]*\)\s*$/,'').replace(/\s*\((\d{4}-\d{2}-\d{2})\)\s*$/,'');}var hj=document.getElementById('awx-julie-hold');if(hj&&sd){var m=sd.match(/^(\w{3} \w{3} \d{1,2})/);if(m){hj.textContent='Your seat is held for 15 minutes.';}}}catch(e){}}
 apply();document.addEventListener('DOMContentLoaded',apply);setTimeout(apply,800);setTimeout(apply,2500);})();</script>
