@@ -1518,7 +1518,7 @@ async function initAirwallex(){
       }
       if (String(_er.code || '') === 'authentication_declined') {
         /* 10 Dec 2026: bank verification did not go through. Plain words: not charged, try again. Card fields stay. */
-        setStatus('Your bank did not confirm this payment, so you were not charged. Press Proceed to try again, or use another card.', '#c33');
+        setStatus('Your bank did not confirm this payment, so you were not charged. If you see an Apple Pay or Google Pay button above, pay with it. Otherwise press Proceed to try again, or use another card.', '#c33');
         return;
       }
       if (_msg) {
