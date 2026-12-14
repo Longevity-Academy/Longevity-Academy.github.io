@@ -428,26 +428,28 @@ window.LLA_ADD_PAYMENT_INFO=(function(){
   return {fire:fire};
 })();
 /* 2026-12-14: pay-step diagnostics. Measurement only: no personal data, no order id, no payment logic.
-   PayStep_FormReady / PayStep_FormTap / PayStep_Exit go through LLA_META.track, so tester and staging
-   silencing applies. Every entry point is wrapped; it can never throw into the payment code. */
+   PayStep_FormReady_<u5|u10|o10> / PayStep_FormTap_<auto|early|late> / PayStep_Exit_<stage>_<u15|u60|o60>
+   go through LLA_META.track, so tester and staging silencing applies. The stage and a coarse time bucket
+   sit in the event name (fixed tokens only) because results are read as counts by event name.
+   Every entry point is wrapped; it can never throw into the payment code. */
 window.LLA_PAY_STEP=(function(){
   var t0=Date.now(),rdy=0,tap=false,last='',gone=false;
   try{ var n=performance.timeOrigin||(performance.timing&&performance.timing.navigationStart); if(n>0) t0=n; }catch(e){}
   function secs(from,cap){ var s=Math.floor((Date.now()-from)/1000); return s<0?0:(s>cap?cap:s); }
   function send(name,p){ try{ window.LLA_META.track(name,p); }catch(e){} }
-  function ready(){ try{ if(rdy) return; rdy=Date.now(); send('PayStep_FormReady',{load_s:secs(t0,60)}); }catch(e){} }
-  function mark(s){ try{ last=String(s); }catch(e){} } /* last thing that happened: 'pay_pressed' or 'error' */
+  function ready(){ try{ if(rdy) return; rdy=Date.now(); var l=secs(t0,60); send('PayStep_FormReady_'+(l<=5?'u5':(l<=10?'u10':'o10')),{load_s:l}); }catch(e){} }
+  function mark(s){ try{ if(s==='pay_pressed'||s==='error') last=s; }catch(e){} } /* last thing that happened; fixed tokens only */
   function exit(){
     try{
       if(gone||window._paymentConfirmed) return; gone=true;
       var st=last||(!rdy?'loading':(tap?'tapped_no_pay':'ready_no_tap'));
-      send('PayStep_Exit',{stage:st,secs:secs(rdy||t0,900)});
+      var x=secs(rdy||t0,900); send('PayStep_Exit_'+st+'_'+(x<15?'u15':(x<60?'u60':'o60')),{stage:st,secs:x});
     }catch(e){}
   }
   /* Same signal AddPaymentInfo uses: focus entering the Airwallex frame shows up as window blur. */
   try{ window.addEventListener('blur',function(){
     try{ if(!rdy||tap) return; var a=document.activeElement,box=document.getElementById('awx-dropin');
-      if(a&&a.tagName==='IFRAME'&&box&&box.contains(a)){ tap=true; send('PayStep_FormTap',{since_ready_s:secs(rdy,600)}); } }catch(e){}
+      if(a&&a.tagName==='IFRAME'&&box&&box.contains(a)){ tap=true; var q=secs(rdy,600); send('PayStep_FormTap_'+(q<=1?'auto':(q<=10?'early':'late')),{since_ready_s:q}); } }catch(e){}
   }); }catch(e){}
   try{ document.addEventListener('visibilitychange',function(){ try{ if(document.visibilityState==='hidden') exit(); }catch(e){} });
     window.addEventListener('pagehide',exit); }catch(e){}
