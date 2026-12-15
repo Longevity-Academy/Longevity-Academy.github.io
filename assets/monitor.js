@@ -94,7 +94,10 @@
         var k=(el.id||el.className||'')+'|'+t, now=Date.now(); if(seen[k]&&now-seen[k]<1500)return; seen[k]=now;
         var red=false;
         try{ var cs=w.getComputedStyle(el).color||'', m=cs.match(/(\d+)[, ]+(\d+)[, ]+(\d+)/); if(m){ var R=+m[1],G=+m[2],B=+m[3]; red=(R>=150&&G<=90&&B<=90); } if(!red && el.classList && el.classList.contains('em-err')) red=true; }catch(e){}
-        var data={error_text:t,error_box:String(el.id||el.className||'').slice(0,60),lla_page:page,is_test:isTest,is_red:red};
+        var dead=/still being confirmed|already been paid|did not load|could not be opened|contact advisor@|please contact/i.test(t);
+        var data={error_text:t,error_box:String(el.id||el.className||'').slice(0,60),lla_page:page,is_test:isTest,is_red:red,dead_end:dead};
+        try{ w.__llaLastMsg=t; if(dead) w.__llaDeadEnd=t; }catch(e){}
+        if(dead) sendAll('lla_dead_end_shown',data,true,true);
         sendAll(red?'lla_red_message_shown':'lla_error_shown',data,red,red);
       }catch(e){}
     };
@@ -150,7 +153,7 @@
         if(cw){ w.console.warn=function(){ try{ if(arguments[0]==='AWX_CARD_ERROR'){ st.errors++; emit('lla_pay_error',{code:String(arguments[1]||'unknown').slice(0,60),message:String(arguments[2]||'').slice(0,200),attempt:st.errors},true); } }catch(e){} return cw.apply(this,arguments); }; }
       }catch(e){}
       var bye=function(){
-        try{ if(st.left)return; st.left=true; emit('lla_pay_left_checkout',{form_ready:st.ready,card_field_tapped:st.tapped,pay_pressed:st.pressed,pay_errors:st.errors}); }catch(e){}
+        try{ if(st.left)return; st.left=true; emit('lla_pay_left_checkout',{form_ready:st.ready,card_field_tapped:st.tapped,pay_pressed:st.pressed,pay_errors:st.errors,seconds_on_page:Math.round((Date.now()-t0)/1000),last_message:String(w.__llaLastMsg||'').slice(0,200),dead_end:!!w.__llaDeadEnd}); }catch(e){}
       };
       w.addEventListener('pagehide',bye);
       d.addEventListener('visibilitychange',function(){ try{ if(d.visibilityState==='hidden') bye(); else st.left=false; }catch(e){} });
