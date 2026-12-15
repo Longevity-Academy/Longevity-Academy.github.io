@@ -199,4 +199,51 @@
       d.addEventListener('visibilitychange',function(){ try{ if(d.visibilityState==='hidden') bye(); else st.left=false; }catch(e){} });
     }
   }catch(e){}
+  /* 6. Enroll form milestones on the landing page (added 2026-12-16). Read-only: watches the popup's class,
+        never touches the form. lla_enroll_form_opened / lla_enroll_step / lla_enroll_form_closed / lla_enroll_form_left */
+  try{
+    if(page!=='checkout'){
+      var em0=Date.now(), es={open:false,at:0,step:'',left:false,opens:0};
+      var emInfo=function(m){
+        var o={lla_page:page,is_test:isTest,ms_since_load:Date.now()-em0,opens:es.opens};
+        try{
+          var dg=m.querySelector('.em-dialog'), r=dg?dg.getBoundingClientRect():{width:0,height:0,top:0};
+          var cs=w.getComputedStyle(m), on=m.querySelector('.em-screen.on');
+          o.shown=!!(dg&&r.width>50&&r.height>50&&cs.display!=='none'&&cs.visibility!=='hidden'&&parseFloat(cs.opacity||'1')>0.1);
+          o.dialog_w=Math.round(r.width); o.dialog_h=Math.round(r.height); o.dialog_top=Math.round(r.top);
+          o.viewport_w=w.innerWidth; o.viewport_h=w.innerHeight;
+          o.step=on?String(on.id):'none';
+          var f=m.querySelectorAll('#emStep1 input, #emStep1 select'), filled=0, empty=[];
+          for(var i=0;i<f.length;i++){ var el=f[i]; if(el.type==='hidden')continue; if(el.type==='checkbox'||el.type==='radio'){ if(el.checked)filled++; continue; } if(String(el.value||'').trim())filled++; else empty.push(String(el.id||el.name||'').slice(0,24)); }
+          o.fields_filled=filled; o.fields_empty=empty.slice(0,8).join(',');
+          try{ o.cta=String(w.sessionStorage.getItem('lla_cta_location')||''); }catch(e){}
+        }catch(e){}
+        return o;
+      };
+      var emStart=function(){
+        var m=d.getElementById('enrollModal'); if(!m||!w.MutationObserver)return;
+        var check=function(){
+          try{
+            var isOpen=/(^|\s)open(\s|$)/.test(m.className);
+            if(isOpen&&!es.open){
+              es.open=true; es.at=Date.now(); es.opens++; es.step='';
+              setTimeout(function(){ try{ var o=emInfo(m); es.step=o.step; sendAll(o.shown?'lla_enroll_form_opened':'lla_enroll_form_not_shown',o,!o.shown,!o.shown); }catch(e){} },500);
+            } else if(!isOpen&&es.open){
+              es.open=false; var c=emInfo(m); c.seconds_open=Math.round((Date.now()-es.at)/1000); c.step=es.step||c.step;
+              sendAll('lla_enroll_form_closed',c,false,false);
+            } else if(isOpen&&es.step){
+              var on=m.querySelector('.em-screen.on'), sid=on?String(on.id):'none';
+              if(sid!==es.step){ es.step=sid; var o2=emInfo(m); o2.seconds_open=Math.round((Date.now()-es.at)/1000); sendAll('lla_enroll_step',o2,false,false); }
+            }
+          }catch(e){}
+        };
+        new MutationObserver(check).observe(m,{attributes:true,attributeFilter:['class'],subtree:true});
+        check();
+        var gone=function(){ try{ if(!es.open||es.left)return; es.left=true; var o=emInfo(m); o.seconds_open=Math.round((Date.now()-es.at)/1000); sendAll('lla_enroll_form_left',o,false,false); }catch(e){} };
+        w.addEventListener('pagehide',gone);
+        d.addEventListener('visibilitychange',function(){ try{ if(d.visibilityState==='hidden') gone(); else es.left=false; }catch(e){} });
+      };
+      if(d.getElementById('enrollModal'))emStart(); else d.addEventListener('DOMContentLoaded',emStart);
+    }
+  }catch(e){}
 })();
