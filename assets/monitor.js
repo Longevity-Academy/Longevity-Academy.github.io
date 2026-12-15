@@ -71,9 +71,12 @@
       try{
         var t=(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,200); if(!t)return;
         var k=(el.id||el.className||'')+'|'+t, now=Date.now(); if(seen[k]&&now-seen[k]<1500)return; seen[k]=now;
-        var data={error_text:t,error_box:String(el.id||el.className||'').slice(0,60),lla_page:page,is_test:isTest};
+        var red=false;
+        try{ var cs=w.getComputedStyle(el).color||'', m=cs.match(/(\d+)[, ]+(\d+)[, ]+(\d+)/); if(m){ var R=+m[1],G=+m[2],B=+m[3]; red=(R>=150&&G<=90&&B<=90); } if(!red && el.classList && el.classList.contains('em-err')) red=true; }catch(e){}
+        var data={error_text:t,error_box:String(el.id||el.className||'').slice(0,60),lla_page:page,is_test:isTest,is_red:red};
         try{w.posthog&&w.posthog.capture('lla_error_shown',data);}catch(e){}
         try{w.DD_RUM&&w.DD_RUM.onReady(function(){try{w.DD_RUM.addAction('lla_error_shown',data);}catch(e){}});}catch(e){}
+        if(red){ try{ if(w.Sentry&&w.Sentry.captureMessage) w.Sentry.captureMessage('Red message shown to visitor: '+t.slice(0,120),{level:'error',extra:data}); }catch(e){} }
       }catch(e){}
     };
     var start=function(){
