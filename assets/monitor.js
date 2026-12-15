@@ -129,6 +129,7 @@
       var emit=function(name,extra,bad){
         try{
           var data={lla_page:page,is_test:isTest,ms_since_load:Date.now()-t0};
+          try{ var ap='no'; if(w.ApplePaySession){ ap='api_present'; try{ if(w.ApplePaySession.canMakePayments()) ap='yes'; }catch(e2){ ap='blocked'; } } data.apple_pay=ap; data.in_app=/FBAN|FBAV|Instagram/i.test(navigator.userAgent)?'meta_app':'browser'; }catch(e){}
           if(extra){ for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra,k)) data[k]=extra[k]; } }
           sendAll(name,data,!!bad,true);
         }catch(e){}
