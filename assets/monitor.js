@@ -98,12 +98,19 @@
         var data={error_text:t,error_box:String(el.id||el.className||'').slice(0,60),lla_page:page,is_test:isTest,is_red:red,dead_end:dead};
         try{ w.__llaLastMsg=t; if(dead) w.__llaDeadEnd=t; }catch(e){}
         if(dead) sendAll('lla_dead_end_shown',data,true,true);
+        try{
+          var isPP=(el.id==='paypal-status')||/paypal/i.test(t);
+          if(/payment succeeded|payment was received/i.test(t)){ if(!w.__llaPaid){ w.__llaPaid=isPP?'paypal':'card_or_wallet'; sendAll('lla_pay_success',{error_text:t,method:w.__llaPaid,lla_page:page,is_test:isTest},false,true); } }
+          else if(/do not pay again|could not confirm|has not confirmed|does not match/i.test(t)){ sendAll('lla_pay_needs_review',data,true,true); }
+          else if(el.id==='paypal-status'&&/^Preparing your order/i.test(t)){ w.__llaPPPressed=true; sendAll('lla_paypal_pressed',{lla_page:page,is_test:isTest},false,true); }
+          else if(el.id==='paypal-status'&&/^Confirming your PayPal/i.test(t)){ sendAll('lla_paypal_approved',{lla_page:page,is_test:isTest},false,true); }
+        }catch(e){}
         sendAll(red?'lla_red_message_shown':'lla_error_shown',data,red,red);
       }catch(e){}
     };
     var start=function(){
       try{
-        var SEL='.em-err,[role="alert"],#awx-status';
+        var SEL='.em-err,[role="alert"],#awx-status,#paypal-status,#done-state';
         var mo=new MutationObserver(function(list){
           try{
             for(var i=0;i<list.length;i++){
@@ -126,6 +133,7 @@
   try{
     if(page==='checkout'){
       var t0=Date.now(), st={ready:false,tapped:false,pressed:false,errors:0,notReady:false,left:false};
+      try{ d.addEventListener('click',function(ev){ try{ var tb=ev.target&&ev.target.closest?ev.target.closest('.pay-tab'):null; if(tb){ var nm=String(tb.getAttribute('data-tab')||'').slice(0,20); if(nm&&nm!==w.__llaTab){ w.__llaTab=nm; emit('lla_pay_tab_selected',{pay_tab:nm}); } } }catch(x){} },true); }catch(e){}
       /* 5b. Read-only: the Airwallex box tells the page what happens inside it (methods shown, field filled, typing error,
              method switched, confirm pressed, success, error). Only event names, field names and error texts are forwarded.
              No card data exists in these messages and none is read. */
@@ -185,7 +193,7 @@
         if(cw){ w.console.warn=function(){ try{ if(arguments[0]==='AWX_CARD_ERROR'){ st.errors++; emit('lla_pay_error',{code:String(arguments[1]||'unknown').slice(0,60),message:String(arguments[2]||'').slice(0,200),attempt:st.errors},true); } }catch(e){} return cw.apply(this,arguments); }; }
       }catch(e){}
       var bye=function(){
-        try{ if(st.left)return; st.left=true; emit('lla_pay_left_checkout',{form_ready:st.ready,card_field_tapped:st.tapped,pay_pressed:st.pressed,pay_errors:st.errors,box_trail:(w.__llaBox||[]).slice(-25).join(' > ').slice(0,900),seconds_on_page:Math.round((Date.now()-t0)/1000),last_message:String(w.__llaLastMsg||'').slice(0,200),dead_end:!!w.__llaDeadEnd}); }catch(e){}
+        try{ if(st.left)return; st.left=true; emit('lla_pay_left_checkout',{form_ready:st.ready,card_field_tapped:st.tapped,pay_pressed:st.pressed,pay_errors:st.errors,paid:String(w.__llaPaid||'no'),paypal_pressed:!!w.__llaPPPressed,pay_tab:String(w.__llaTab||'card'),box_trail:(w.__llaBox||[]).slice(-25).join(' > ').slice(0,900),seconds_on_page:Math.round((Date.now()-t0)/1000),last_message:String(w.__llaLastMsg||'').slice(0,200),dead_end:!!w.__llaDeadEnd}); }catch(e){}
       };
       w.addEventListener('pagehide',bye);
       d.addEventListener('visibilitychange',function(){ try{ if(d.visibilityState==='hidden') bye(); else st.left=false; }catch(e){} });
