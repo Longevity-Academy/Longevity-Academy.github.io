@@ -64,4 +64,34 @@
       }catch(e){}
     });
   }catch(e){}
+  /* 4. Report every error message a visitor is shown (enroll form + checkout) to PostHog and Datadog. Read-only observer. */
+  try{
+    var seen={};
+    var report=function(el){
+      try{
+        var t=(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,200); if(!t)return;
+        var k=(el.id||el.className||'')+'|'+t, now=Date.now(); if(seen[k]&&now-seen[k]<1500)return; seen[k]=now;
+        var data={error_text:t,error_box:String(el.id||el.className||'').slice(0,60),lla_page:page,is_test:isTest};
+        try{w.posthog&&w.posthog.capture('lla_error_shown',data);}catch(e){}
+        try{w.DD_RUM&&w.DD_RUM.onReady(function(){try{w.DD_RUM.addAction('lla_error_shown',data);}catch(e){}});}catch(e){}
+      }catch(e){}
+    };
+    var start=function(){
+      try{
+        var SEL='.em-err,[role="alert"],#awx-status';
+        var mo=new MutationObserver(function(list){
+          try{
+            for(var i=0;i<list.length;i++){
+              var n=list[i].target; if(n&&n.nodeType===3)n=n.parentNode;
+              var el=n&&n.closest?n.closest(SEL):null; if(el)report(el);
+              var ad=list[i].addedNodes||[];
+              for(var j=0;j<ad.length;j++){ var a=ad[j]; if(a&&a.nodeType===1&&a.matches&&a.matches('[role="alert"],[role="status"]'))report(a); }
+            }
+          }catch(e){}
+        });
+        mo.observe(d.body,{subtree:true,childList:true,characterData:true});
+      }catch(e){}
+    };
+    if(d.body)start(); else d.addEventListener('DOMContentLoaded',start);
+  }catch(e){}
 })();
