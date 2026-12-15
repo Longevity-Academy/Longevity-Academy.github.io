@@ -64,6 +64,27 @@
       }catch(e){}
     });
   }catch(e){}
+  /* Shared sender (2026-12-15): every card-step signal goes to ALL THREE tools.
+     PostHog event + Datadog RUM action + Datadog log line (sent at once, not in the 30 s batch) + Sentry message. */
+  var ddLog=function(name,data,bad){
+    try{
+      var o={message:name,service:'lla-site',status:bad?'error':'info',lla_event:name,date:Date.now(),session_id:'',view:{url:location.href}};
+      for(var k in data){ if(Object.prototype.hasOwnProperty.call(data,k)) o[k]=data[k]; }
+      try{ var ic=w.DD_RUM&&w.DD_RUM.getInternalContext&&w.DD_RUM.getInternalContext(); if(ic&&ic.session_id) o.session_id=ic.session_id; }catch(e){}
+      try{ if(w.posthog&&w.posthog.get_session_id) o.posthog_session_id=w.posthog.get_session_id(); }catch(e){}
+      var u='https://browser-intake-datadoghq.com/api/v2/logs?ddsource=browser&ddtags='+encodeURIComponent('service:lla-site,env:'+(isTest?'test':'production'))+'&dd-api-key=pubcc2c9d728c1f3677106522e0d14dec77&dd-evp-origin=browser';
+      var body=JSON.stringify(o), ok=false;
+      try{ if(navigator.sendBeacon) ok=navigator.sendBeacon(u,new Blob([body],{type:'text/plain'})); }catch(e){}
+      if(!ok){ try{ fetch(u,{method:'POST',body:body,keepalive:true,mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'}}).catch(function(){}); }catch(e){} }
+    }catch(e){}
+  };
+  var sendAll=function(name,data,bad,toSentry){
+    try{w.posthog&&w.posthog.capture(name,data);}catch(e){}
+    try{w.DD_RUM&&w.DD_RUM.onReady(function(){try{w.DD_RUM.addAction(name,data);}catch(e){}});}catch(e){}
+    ddLog(name,data,bad);
+    if(toSentry){ try{ if(w.Sentry&&w.Sentry.captureMessage) w.Sentry.captureMessage(name+(data&&data.code?' '+data.code:'')+(data&&data.error_text?': '+String(data.error_text).slice(0,120):''),{level:bad?'error':'info',extra:data}); }catch(e){} }
+  };
+
   /* 4. Report every error message a visitor is shown (enroll form + checkout) to PostHog and Datadog. Read-only observer. */
   try{
     var seen={};
@@ -74,9 +95,7 @@
         var red=false;
         try{ var cs=w.getComputedStyle(el).color||'', m=cs.match(/(\d+)[, ]+(\d+)[, ]+(\d+)/); if(m){ var R=+m[1],G=+m[2],B=+m[3]; red=(R>=150&&G<=90&&B<=90); } if(!red && el.classList && el.classList.contains('em-err')) red=true; }catch(e){}
         var data={error_text:t,error_box:String(el.id||el.className||'').slice(0,60),lla_page:page,is_test:isTest,is_red:red};
-        try{w.posthog&&w.posthog.capture('lla_error_shown',data);}catch(e){}
-        try{w.DD_RUM&&w.DD_RUM.onReady(function(){try{w.DD_RUM.addAction('lla_error_shown',data);}catch(e){}});}catch(e){}
-        if(red){ try{ if(w.Sentry&&w.Sentry.captureMessage) w.Sentry.captureMessage('Red message shown to visitor: '+t.slice(0,120),{level:'error',extra:data}); }catch(e){} }
+        sendAll(red?'lla_red_message_shown':'lla_error_shown',data,red,red);
       }catch(e){}
     };
     var start=function(){
@@ -108,9 +127,7 @@
         try{
           var data={lla_page:page,is_test:isTest,ms_since_load:Date.now()-t0};
           if(extra){ for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra,k)) data[k]=extra[k]; } }
-          try{w.posthog&&w.posthog.capture(name,data);}catch(e){}
-          try{w.DD_RUM&&w.DD_RUM.onReady(function(){try{w.DD_RUM.addAction(name,data);}catch(e){}});}catch(e){}
-          if(bad){ try{ if(w.Sentry&&w.Sentry.captureMessage) w.Sentry.captureMessage(name+(extra&&extra.code?' '+extra.code:''),{level:'error',extra:data}); }catch(e){} }
+          sendAll(name,data,!!bad,true);
         }catch(e){}
       };
       var cardFrame=function(){
