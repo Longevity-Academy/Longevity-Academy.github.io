@@ -126,6 +126,37 @@
   try{
     if(page==='checkout'){
       var t0=Date.now(), st={ready:false,tapped:false,pressed:false,errors:0,notReady:false,left:false};
+      /* 5b. Read-only: the Airwallex box tells the page what happens inside it (methods shown, field filled, typing error,
+             method switched, confirm pressed, success, error). Only event names, field names and error texts are forwarded.
+             No card data exists in these messages and none is read. */
+      try{
+        var boxSeen={}, boxLog=[];
+        w.__llaBox=boxLog;
+        w.addEventListener('message',function(e){
+          try{
+            if(!e||!/^https:\/\/checkout\.airwallex\.com$/.test(String(e.origin||'')))return;
+            var m=e.data; if(typeof m==='string'){ if(m.length>4000||m.charAt(0)!=='{')return; try{m=JSON.parse(m);}catch(x){return;} }
+            if(!m||typeof m!=='object'||typeof m.code!=='string')return;
+            var c=m.code; if(c==='onResize'||c==='onFocus'||c==='onBlur')return;
+            var er=m.error&&typeof m.error==='object'?m.error:null;
+            var dt={box_event:c.slice(0,60)};
+            if(typeof m.path==='string')dt.field=m.path.slice(0,40);
+            if(typeof m.complete==='boolean')dt.field_complete=m.complete;
+            if(typeof m.empty==='boolean')dt.field_empty=m.empty;
+            if(typeof m.brand==='string')dt.card_brand=m.brand.slice(0,20);
+            if(typeof m.method==='string')dt.method=m.method.slice(0,30);
+            if(typeof m.paymentMethodType==='string')dt.method=m.paymentMethodType.slice(0,30);
+            if(m.availablePaymentMethods&&m.availablePaymentMethods.join)dt.methods_shown=m.availablePaymentMethods.join(',').slice(0,80);
+            if(er){ dt.code=String(er.code||'').slice(0,60); dt.error_text=String(er.message||'').slice(0,200); }
+            var k=c+'|'+(dt.field||'')+'|'+(dt.field_complete)+'|'+(dt.code||'')+'|'+(dt.method||'')+'|'+(dt.methods_shown||'');
+            var now=Date.now(); if(boxSeen[k]&&now-boxSeen[k]<4000)return; boxSeen[k]=now;
+            var bad=!!er||/error|fail/i.test(c);
+            try{ boxLog.push((bad?'!':'')+c+(dt.field?':'+dt.field:'')+(dt.method?':'+dt.method:'')+(dt.code?'='+dt.code:'')); if(boxLog.length>40)boxLog.shift(); }catch(x){}
+            var nm = er&&c==='onChange' ? 'lla_pay_field_error' : (bad ? 'lla_pay_box_error' : 'lla_pay_box');
+            emit(nm,dt,bad);
+          }catch(x){}
+        });
+      }catch(e){}
       var emit=function(name,extra,bad){
         try{
           var data={lla_page:page,is_test:isTest,ms_since_load:Date.now()-t0};
@@ -154,7 +185,7 @@
         if(cw){ w.console.warn=function(){ try{ if(arguments[0]==='AWX_CARD_ERROR'){ st.errors++; emit('lla_pay_error',{code:String(arguments[1]||'unknown').slice(0,60),message:String(arguments[2]||'').slice(0,200),attempt:st.errors},true); } }catch(e){} return cw.apply(this,arguments); }; }
       }catch(e){}
       var bye=function(){
-        try{ if(st.left)return; st.left=true; emit('lla_pay_left_checkout',{form_ready:st.ready,card_field_tapped:st.tapped,pay_pressed:st.pressed,pay_errors:st.errors,seconds_on_page:Math.round((Date.now()-t0)/1000),last_message:String(w.__llaLastMsg||'').slice(0,200),dead_end:!!w.__llaDeadEnd}); }catch(e){}
+        try{ if(st.left)return; st.left=true; emit('lla_pay_left_checkout',{form_ready:st.ready,card_field_tapped:st.tapped,pay_pressed:st.pressed,pay_errors:st.errors,box_trail:(w.__llaBox||[]).slice(-25).join(' > ').slice(0,900),seconds_on_page:Math.round((Date.now()-t0)/1000),last_message:String(w.__llaLastMsg||'').slice(0,200),dead_end:!!w.__llaDeadEnd}); }catch(e){}
       };
       w.addEventListener('pagehide',bye);
       d.addEventListener('visibilitychange',function(){ try{ if(d.visibilityState==='hidden') bye(); else st.left=false; }catch(e){} });
