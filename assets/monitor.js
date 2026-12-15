@@ -6,6 +6,7 @@
   if(w.__llaMon)return; w.__llaMon=1;
   var isTest=false;
   try{ isTest=!!(navigator.webdriver||w._DATADOG_SYNTHETICS_BROWSER||/[?&]mon_test=1/.test(location.search)||/DatadogSynthetics|HeadlessChrome/i.test(navigator.userAgent)); }catch(e){}
+  try{ if(!isTest && (localStorage.getItem('lla_tester')==='1'||sessionStorage.getItem('lla_mon_test')==='1')) isTest=true; if(isTest) sessionStorage.setItem('lla_mon_test','1'); }catch(e){}
   var page='site'; try{ page=/checkout/.test(location.pathname)?'checkout':'landing'; }catch(e){}
 
   /* 1. PostHog */
