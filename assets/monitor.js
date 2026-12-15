@@ -94,4 +94,46 @@
     };
     if(d.body)start(); else d.addEventListener('DOMContentLoaded',start);
   }catch(e){}
+
+  /* 5. Checkout payment milestones (added 2026-12-15). Read-only: watches the page, never touches the card form,
+        the order or the payment. Reports to PostHog + Datadog; failures also go to Sentry.
+        lla_pay_form_ready / lla_pay_form_not_ready / lla_pay_card_form_focused / lla_pay_pressed / lla_pay_error / lla_pay_left_checkout */
+  try{
+    if(page==='checkout'){
+      var t0=Date.now(), st={ready:false,tapped:false,pressed:false,errors:0,notReady:false,left:false};
+      var emit=function(name,extra,bad){
+        try{
+          var data={lla_page:page,is_test:isTest,ms_since_load:Date.now()-t0};
+          if(extra){ for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra,k)) data[k]=extra[k]; } }
+          try{w.posthog&&w.posthog.capture(name,data);}catch(e){}
+          try{w.DD_RUM&&w.DD_RUM.onReady(function(){try{w.DD_RUM.addAction(name,data);}catch(e){}});}catch(e){}
+          if(bad){ try{ if(w.Sentry&&w.Sentry.captureMessage) w.Sentry.captureMessage(name+(extra&&extra.code?' '+extra.code:''),{level:'error',extra:data}); }catch(e){} }
+        }catch(e){}
+      };
+      var cardFrame=function(){
+        try{ var b=d.getElementById('awx-dropin'); if(!b)return null; var f=b.querySelector('iframe'); if(!f)return null; var r=f.getBoundingClientRect(); return {h:Math.round(r.height),w:Math.round(r.width)}; }catch(e){ return null; }
+      };
+      var iv=setInterval(function(){
+        try{
+          var f=cardFrame(), el=Date.now()-t0;
+          if(!st.ready && f && f.h>=200){ st.ready=true; emit('lla_pay_form_ready',{frame_h:f.h,frame_w:f.w,viewport_w:w.innerWidth,viewport_h:w.innerHeight}); }
+          if(!st.ready && !st.notReady && el>20000){ st.notReady=true; var sx=''; try{ sx=(d.getElementById('awx-status').textContent||'').replace(/\s+/g,' ').trim().slice(0,200); }catch(e){} emit('lla_pay_form_not_ready',{frame_h:f?f.h:-1,status_text:sx},true); }
+          if(!st.pressed && w.__llaPayPressed){ st.pressed=true; emit('lla_pay_pressed',{}); }
+          if(el>1800000) clearInterval(iv);
+        }catch(e){}
+      },500);
+      w.addEventListener('blur',function(){
+        try{ var a=d.activeElement, b=d.getElementById('awx-dropin'); if(!st.tapped && a && a.tagName==='IFRAME' && b && b.contains(a)){ st.tapped=true; emit('lla_pay_card_form_focused',{}); } }catch(e){}
+      });
+      try{
+        var cw=w.console&&w.console.warn;
+        if(cw){ w.console.warn=function(){ try{ if(arguments[0]==='AWX_CARD_ERROR'){ st.errors++; emit('lla_pay_error',{code:String(arguments[1]||'unknown').slice(0,60),message:String(arguments[2]||'').slice(0,200),attempt:st.errors},true); } }catch(e){} return cw.apply(this,arguments); }; }
+      }catch(e){}
+      var bye=function(){
+        try{ if(st.left)return; st.left=true; emit('lla_pay_left_checkout',{form_ready:st.ready,card_field_tapped:st.tapped,pay_pressed:st.pressed,pay_errors:st.errors}); }catch(e){}
+      };
+      w.addEventListener('pagehide',bye);
+      d.addEventListener('visibilitychange',function(){ try{ if(d.visibilityState==='hidden') bye(); else st.left=false; }catch(e){} });
+    }
+  }catch(e){}
 })();
