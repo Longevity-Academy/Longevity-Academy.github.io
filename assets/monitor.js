@@ -82,7 +82,7 @@
     try{w.posthog&&w.posthog.capture(name,data);}catch(e){}
     try{w.DD_RUM&&w.DD_RUM.onReady(function(){try{w.DD_RUM.addAction(name,data);}catch(e){}});}catch(e){}
     ddLog(name,data,bad);
-    if(toSentry){ try{ if(w.Sentry&&w.Sentry.captureMessage) w.Sentry.captureMessage(name+(data&&data.code?' '+data.code:'')+(data&&data.error_text?': '+String(data.error_text).slice(0,120):''),{level:bad?'error':'info',extra:data}); }catch(e){} }
+    if(toSentry){ try{ if(w.Sentry&&w.Sentry.captureMessage) w.Sentry.captureMessage(name+(data&&data.code?' '+data.code:'')+(data&&data.error_text?': '+String(data.error_text).slice(0,120):''),{level:bad?'error':'info',extra:data,tags:{lla_event:name},fingerprint:['lla',name,String((data&&data.code)||'')]}); }catch(e){} }
   };
 
   /* 4. Report every error message a visitor is shown (enroll form + checkout) to PostHog and Datadog. Read-only observer. */
