@@ -16785,7 +16785,7 @@ document.addEventListener('DOMContentLoaded',run);run();
 #enrollModal.lla-ph1 .lla-cl{margin:0 0 10px;border:1px solid #C9D3E0;border-radius:14px;background:#fff;box-shadow:0 10px 24px rgba(11,27,51,.14);overflow:hidden}
 #enrollModal.lla-ph1 .lla-cl[hidden]{display:none!important}
 #enrollModal.lla-ph1 .lla-cl-s{display:block!important;width:100%!important;box-sizing:border-box!important;height:46px!important;margin:0!important;padding:0 14px!important;border:0!important;border-bottom:1px solid #E3E9F2!important;border-radius:0!important;background:#F7F9FC!important;font:400 16px/1 Inter,-apple-system,sans-serif!important;color:#0B1B33!important;outline:0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}
-#enrollModal.lla-ph1 .lla-cl ul{list-style:none;margin:0;padding:4px 0;max-height:228px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#enrollModal.lla-ph1 .lla-cl ul{list-style:none;margin:0;padding:4px 0;max-height:clamp(132px,26vh,228px);overscroll-behavior:contain;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #enrollModal.lla-ph1 .lla-cl li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;font:400 16px/1.2 Inter,-apple-system,sans-serif;font-style:normal;color:#0B1B33;cursor:pointer}
 #enrollModal.lla-ph1 .lla-cl li.on{background:#EEF4FF;font-weight:600}
 #enrollModal.lla-ph1 .lla-cl li .f{font-size:20px;line-height:1;flex:0 0 auto}
@@ -16818,17 +16818,17 @@ html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-cohort span:first-ch
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-check{display:block!important;visibility:hidden!important;position:relative!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;order:5!important;flex:0 0 18px!important;margin:3px 0 0 auto!important;width:18px!important;height:18px!important;border:0!important;box-sizing:border-box!important;border-radius:50%!important;transform:none!important;opacity:1!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.on .dp-check{visibility:visible!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-check::after{left:6.5px!important;top:3px!important;width:4px!important;height:8px!important;border-width:0 2px 2px 0!important}
-html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc{background:radial-gradient(120% 95% at 0% 0%,rgba(94,182,255,.24) 0%,rgba(94,182,255,0) 62%),linear-gradient(165deg,#17397A 0%,#0F2A5C 48%,#0A1E45 100%)!important;border:1.5px solid #0A1E45!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #061430,0 10px 18px rgba(10,30,69,.28)!important}
-html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-wd{color:#C4D9FB!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc{background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.20),transparent 55%),linear-gradient(160deg,#0A1428 0%,#070C1A 45%,#000207 100%)!important;border:1px solid rgba(154,216,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 3px 0 #000207,0 14px 24px -10px rgba(0,2,7,.55)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-wd{color:#9AD8FF!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-et[data-llas],html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-alt[data-llas]{font-size:0!important;line-height:0!important;letter-spacing:0!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-et[data-llas]::after{content:attr(data-llas);font:700 15px/18px Inter,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.01em}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-alt[data-llas]::after{content:attr(data-llas);font:500 14px/18px Inter,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.01em}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-day,html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-et{color:#fff!important}
-html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-alt{color:#DCE7F9!important}
-html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-seats{color:#FFD0C6!important}
-html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc.on{background:radial-gradient(120% 95% at 0% 0%,rgba(94,182,255,.38) 0%,rgba(94,182,255,0) 62%),linear-gradient(165deg,#1F56B8 0%,#143C85 48%,#0E2D61 100%)!important;border-color:#8CC8FF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 0 0 2.5px #006EFF,0 12px 22px rgba(0,110,255,.42)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-alt{color:#D6EEFF!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-seats{color:#9AD8FF!important;font-weight:600!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc.on{background:radial-gradient(120% 90% at 0% 0%,rgba(154,216,255,.34),transparent 60%),linear-gradient(160deg,#122A5A 0%,#0A1428 55%,#070C1A 100%)!important;border-color:#9AD8FF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 0 0 2.5px #9AD8FF,0 0 18px rgba(154,216,255,.60),0 14px 24px -10px rgba(0,2,7,.55)!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-check{background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.35)!important}
-html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-check::after{border-color:#0E2D61!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-check::after{border-color:#070C1A!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:not(.lla-vc){background:linear-gradient(180deg,#FFFFFF 0%,#F2F7FF 100%)!important;border:1.5px solid #BFD0EA!important;box-shadow:inset 0 1px 0 #fff,0 3px 0 #B3C4DF,0 10px 18px rgba(10,40,100,.12)!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:not(.lla-vc) .dp-wd{color:#006EFF!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:not(.lla-vc) .dp-day,html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:not(.lla-vc) .dp-et{color:#0A1428!important}
