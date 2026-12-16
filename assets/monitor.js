@@ -217,6 +217,15 @@
           for(var i=0;i<f.length;i++){ var el=f[i]; if(el.type==='hidden')continue; if(el.type==='checkbox'||el.type==='radio'){ if(el.checked)filled++; continue; } if(String(el.value||'').trim())filled++; else empty.push(String(el.id||el.name||'').slice(0,24)); }
           o.fields_filled=filled; o.fields_empty=empty.slice(0,8).join(',');
           try{ o.cta=String(w.sessionStorage.getItem('lla_cta_location')||''); }catch(e){}
+          try{
+            var vv=w.visualViewport, vh=vv?Math.round(vv.height):w.innerHeight, vt=vv?Math.round(vv.offsetTop):0;
+            o.visible_h=vh; o.full_h=es.h0||w.innerHeight; o.keyboard_open=(o.full_h-vh)>150;
+            var gb=null, gs=m.querySelectorAll('.em-go'); for(var j=0;j<gs.length;j++){ var gr=gs[j].getBoundingClientRect(); if(gr.width>20&&gr.height>10){ gb=gs[j]; break; } }
+            if(gb){ var br=gb.getBoundingClientRect(); o.continue_top=Math.round(br.top); o.continue_bottom=Math.round(br.bottom); o.continue_visible=(br.top>=vt-2&&br.bottom<=vt+vh+2); o.continue_text=String(gb.textContent||'').trim().slice(0,30); o.continue_disabled=!!gb.disabled; }
+            else { o.continue_visible=false; o.continue_text='none'; }
+            var ae=d.activeElement; o.focused=ae?String(ae.id||ae.tagName||'').slice(0,24):'';
+            var sd=d.getElementById('emDate'); if(sd){ var so=sd.options[sd.selectedIndex]; o.date_selected=String((so&&so.getAttribute('data-start'))||sd.value||'').slice(0,40); }
+          }catch(e){}
         }catch(e){}
         return o;
       };
@@ -237,6 +246,13 @@
             }
           }catch(e){}
         };
+        try{ es.h0=Math.max(w.innerHeight,(w.visualViewport&&w.visualViewport.height)||0); }catch(e){}
+        m.addEventListener('click',function(ev){ try{
+          if(!es.open)return; var t=ev.target, c=t&&t.closest?t.closest('.dp-card,.pp-card,.em-go,.em-x,[data-em-close]'):null;
+          var o=emInfo(m); o.seconds_open=Math.round((Date.now()-es.at)/1000);
+          o.tapped=c?String(c.className||'').split(' ')[0]:'empty_area'; o.tap_text=c?String(c.textContent||'').replace(/\s+/g,' ').trim().slice(0,50):'';
+          setTimeout(function(){ try{ var e2=m.querySelector('.em-screen.on .em-err, #emErr2, #emErr'); var er=''; var es2=m.querySelectorAll('.em-err'); for(var q=0;q<es2.length;q++){ var x=String(es2[q].textContent||'').trim(); if(x){ er=x.slice(0,120); break; } } o.message_after=er; sendAll('lla_enroll_tap',o,false,false); }catch(e){} },400);
+        }catch(e){} },true);
         new MutationObserver(check).observe(m,{attributes:true,attributeFilter:['class'],subtree:true});
         check();
         var gone=function(){ try{ if(!es.open||es.left)return; es.left=true; var o=emInfo(m); o.seconds_open=Math.round((Date.now()-es.at)/1000); sendAll('lla_enroll_form_left',o,false,false); }catch(e){} };
