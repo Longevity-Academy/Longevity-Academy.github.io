@@ -16767,5 +16767,76 @@ var n=0,iv=setInterval(function(){run();if(++n>40||(document.querySelector('#pri
 document.addEventListener('DOMContentLoaded',run);run();
 })();
 </script>
+<!-- 16 Dec 2026: enroll form clarity. DISPLAY ONLY. (1) Phone: one standard row, country code button + number field (phones only).
+     (2) Classes already in session show their next weekly class date, with the real opening date and last enrollment date under it.
+     Nothing sent to the CRM changes: the #emDate options (value, data-start, course id, semester id), #emCountry and #emPhone are not edited. -->
+<style id="lla-form-clarity-20261216">
+#enrollModal.lla-ph1 label[for="emCountry"]{display:none!important}
+#enrollModal.lla-ph1 .em-phone{display:flex!important;align-items:stretch!important;gap:8px!important;margin-bottom:6px!important}
+#enrollModal.lla-ph1 .em-cc{position:relative!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:6px!important;padding:0 12px 0 14px!important;min-width:92px!important;box-sizing:border-box!important;font:600 17px/1 Inter,-apple-system,sans-serif!important;font-style:normal!important;color:#0B1B33!important;background:#F4F7FC!important;border:1px solid #C9D3E0!important;border-radius:14px!important}
+#enrollModal.lla-ph1 .em-cc span{font-size:17px!important;font-style:normal!important}
+#enrollModal.lla-ph1 .em-cc #emCcIso{color:#5A6472!important;font-weight:500!important}
+#enrollModal.lla-ph1 .em-cc::after{content:"";width:7px;height:7px;margin:-4px 2px 0 2px;border-right:2px solid #5A6472;border-bottom:2px solid #5A6472;transform:rotate(45deg)}
+#enrollModal.lla-ph1 .em-cc #emCountry{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;border:0!important;cursor:pointer!important;-webkit-appearance:none;appearance:none;font-size:16px!important}
+#enrollModal.lla-ph1 .em-phone #emPhone{flex:1 1 auto!important;min-width:0!important;width:auto!important;margin:0!important}
+#enrollModal.lla-ph1 .lla-ph-help{margin:0 2px 16px;font:400 13.5px/1.4 Inter,-apple-system,sans-serif;font-style:normal;color:#5A6472}
+#enrollModal.lla-ph1 .lla-ph-help b{font-weight:600;color:#0B1B33}
+html body#lpRoot #enrollModal .dp-card.lla-insession .dp-date:not(.lla-nx),#enrollModal .dp-card.lla-insession .dp-date:not(.lla-nx){display:none!important}
+#enrollModal .dp-card .lla-nx-k{display:block;font:700 10.5px/1 Inter,-apple-system,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#0B5ED7;margin:0 0 4px}
+html body#lpRoot #enrollModal .dp-card.lla-insession .dp-late,#enrollModal .dp-card.lla-insession .dp-late{display:none!important}
+#enrollModal .dp-card .lla-open{display:block;margin-top:6px;font:500 11.5px/1.45 Inter,-apple-system,sans-serif;font-style:normal;color:#5A6472;text-align:left;white-space:normal}
+#enrollModal .dp-card .lla-open b{font-weight:600;color:#0B1B33}
+</style>
+<script id="lla-form-clarity-20261216-js">
+(function(){try{
+  var m=document.getElementById('enrollModal'); if(!m) return;
+  /* ---- (1) phone row, phones and small tablets only; desktop layout is left as it is ---- */
+  function phone(){try{
+    if(m.classList.contains('lla-ph1')) return;
+    if(!(window.matchMedia&&window.matchMedia('(max-width: 899px)').matches)) return;
+    var row=m.querySelector('#emStep1 .em-phone'),cc=document.getElementById('emCc'),sel=document.getElementById('emCountry'),ph=document.getElementById('emPhone');
+    if(!row||!cc||!sel||!ph) return;
+    var lb=m.querySelector('label[for="emPhone"]'),old=ph.parentNode;
+    cc.appendChild(sel);                 /* the country list now opens when the code button is tapped */
+    row.appendChild(ph);                 /* number field sits beside the code button */
+    if(lb){ lb.textContent='Mobile number*'; row.parentNode.insertBefore(lb,row); }
+    var h=document.createElement('p'); h.className='lla-ph-help'; h.id='llaPhHelp';
+    row.parentNode.insertBefore(h,row.nextSibling);
+    if(old&&old!==row&&old.classList&&old.classList.contains('em-row')&&!old.children.length) old.style.display='none';
+    m.classList.add('lla-ph1');
+    function paint(){try{var o=sel.options[sel.selectedIndex],us=(sel.value||'US').toUpperCase()==='US';
+      ph.setAttribute('placeholder',us?'(201) 555-0123':'Mobile number');
+      h.innerHTML=(us?'Not a US number? ':'<b>'+((o&&o.textContent)||'')+'</b>. Wrong country? ')+'Tap <b>'+(document.getElementById('emCcDial').textContent||'+1')+'</b> to change country.';}catch(e){}}
+    sel.addEventListener('change',function(){setTimeout(paint,0);}); paint(); setTimeout(paint,500);
+  }catch(e){}}
+  /* ---- (2) classes in session: show the next weekly class date ---- */
+  var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function dates(){try{
+    var sel=document.getElementById('emDate'),list=document.getElementById('dpList'); if(!sel||!list) return;
+    var opts=[].slice.call(sel.querySelectorAll('option[data-start]')),cards=[].slice.call(list.querySelectorAll('.dp-card'));
+    if(opts.length!==cards.length) return;      /* never guess which card is which */
+    var t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate()),any={};
+    cards.forEach(function(c,i){var o=opts[i]; if(c.querySelector('.lla-nx')||o.hasAttribute('data-soldout')) return;
+      var p=o.getAttribute('data-start').split('-'),st=new Date(+p[0],+p[1]-1,+p[2]); if(!(st<t0)) return;
+      var last=new Date(+p[0],+p[1]-1,+p[2]+14),wk=Math.ceil(Math.round((t0-st)/864e5)/7),nx=new Date(+p[0],+p[1]-1,+p[2]+7*wk); if(nx>last) nx=last;
+      var d=document.createElement('span'); d.className='dp-date lla-nx';
+      d.innerHTML='<span class="dp-wd">'+WD[nx.getDay()]+'</span><span class="dp-day">'+MN[nx.getMonth()]+' '+nx.getDate()+'</span>';
+      var k=document.createElement('span'); k.className='lla-nx-k'; k.textContent='Next class';
+      var od=c.querySelector('.dp-date');       /* the original date stays first in the card (other display scripts read it); it is only hidden */
+      if(!od) return; c.insertBefore(d,od.nextSibling); c.insertBefore(k,c.firstChild);
+      var n=document.createElement('span'); n.className='lla-open';
+      n.innerHTML='Semester opened <b>'+MN[st.getMonth()]+' '+st.getDate()+'</b><br>Enrollment until <b>'+MN[last.getMonth()]+' '+last.getDate()+'</b>';
+      var chk=c.querySelector('.dp-check'); c.insertBefore(n,chk||null);
+      c.classList.add('lla-insession'); any[o.getAttribute('data-month')]=1;
+    });
+    [].slice.call(list.querySelectorAll('.dp-month')).forEach(function(h){var b=h.querySelector('b'),s=h.querySelector('span');
+      if(b&&s&&/Classes in session/.test(s.textContent)) s.textContent='Next class this week';});
+  }catch(e){}}
+  function run(){phone();dates();}
+  run(); document.addEventListener('DOMContentLoaded',run); window.addEventListener('load',run);
+  try{var l=document.getElementById('dpList'); if(l&&window.MutationObserver){var busy=false; new MutationObserver(function(){ if(busy) return; busy=true; setTimeout(function(){ try{dates();}catch(e){} busy=false; },0); }).observe(l,{childList:true}); }}catch(e){}
+  try{ m.addEventListener('click',function(){setTimeout(run,0);},true); }catch(e){}
+}catch(e){}})();
+</script>
 </body>
 </html>
