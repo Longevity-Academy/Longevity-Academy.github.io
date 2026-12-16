@@ -16777,7 +16777,21 @@ document.addEventListener('DOMContentLoaded',run);run();
 #enrollModal.lla-ph1 .em-cc span{font-size:17px!important;font-style:normal!important}
 #enrollModal.lla-ph1 .em-cc #emCcIso{color:#5A6472!important;font-weight:500!important}
 #enrollModal.lla-ph1 .em-cc::after{content:"";width:7px;height:7px;margin:-4px 2px 0 2px;border-right:2px solid #5A6472;border-bottom:2px solid #5A6472;transform:rotate(45deg)}
-#enrollModal.lla-ph1 .em-cc #emCountry{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;border:0!important;cursor:pointer!important;-webkit-appearance:none;appearance:none;font-size:16px!important}
+#enrollModal.lla-ph1 .em-cc #emCountry{position:absolute!important;left:0!important;top:0!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;border:0!important;pointer-events:none!important}
+#enrollModal.lla-ph1 .em-cc{cursor:pointer!important;-webkit-tap-highlight-color:transparent}
+#enrollModal.lla-ph1 .em-cc #emCcIso{display:none!important}
+#enrollModal.lla-ph1 .em-cc #llaCcFlag{font-size:22px!important;line-height:1!important}
+#enrollModal.lla-ph1 .em-cc.open{border-color:#1E6BFF!important;box-shadow:0 0 0 3px rgba(30,107,255,.15)!important}
+#enrollModal.lla-ph1 .lla-cl{margin:0 0 10px;border:1px solid #C9D3E0;border-radius:14px;background:#fff;box-shadow:0 10px 24px rgba(11,27,51,.14);overflow:hidden}
+#enrollModal.lla-ph1 .lla-cl[hidden]{display:none!important}
+#enrollModal.lla-ph1 .lla-cl-s{display:block!important;width:100%!important;box-sizing:border-box!important;height:46px!important;margin:0!important;padding:0 14px!important;border:0!important;border-bottom:1px solid #E3E9F2!important;border-radius:0!important;background:#F7F9FC!important;font:400 16px/1 Inter,-apple-system,sans-serif!important;color:#0B1B33!important;outline:0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}
+#enrollModal.lla-ph1 .lla-cl ul{list-style:none;margin:0;padding:4px 0;max-height:228px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#enrollModal.lla-ph1 .lla-cl li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;font:400 16px/1.2 Inter,-apple-system,sans-serif;font-style:normal;color:#0B1B33;cursor:pointer}
+#enrollModal.lla-ph1 .lla-cl li.on{background:#EEF4FF;font-weight:600}
+#enrollModal.lla-ph1 .lla-cl li .f{font-size:20px;line-height:1;flex:0 0 auto}
+#enrollModal.lla-ph1 .lla-cl li .n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#enrollModal.lla-ph1 .lla-cl li .d{flex:0 0 auto;color:#5A6472}
+#enrollModal.lla-ph1 .lla-cl .none{padding:14px;font:400 14px/1.3 Inter,-apple-system,sans-serif;color:#5A6472}
 html body#lpRoot #enrollModal.lla-ph1 .em-phone #emPhone{flex:1 1 auto!important;min-width:0!important;width:auto!important;margin:0!important;align-self:stretch!important}
 #enrollModal.lla-ph1 .lla-ph-help{margin:0 2px 16px;font:400 13.5px/1.4 Inter,-apple-system,sans-serif;font-style:normal;color:#5A6472}
 #enrollModal.lla-ph1 .lla-ph-help b{font-weight:600;color:#0B1B33}
@@ -16786,7 +16800,7 @@ html body#lpRoot #enrollModal .dp-card.lla-insession,#enrollModal .dp-card.lla-i
 #enrollModal .dp-list .lla-vn b{font-weight:600;color:#0B1B33}
 #enrollModal .dp-list.lla-rows ~ .dp-note{display:none!important}
 @media (max-width:899px){
-html body#lpRoot #enrollModal #dpList.lla-rows{display:grid!important;grid-template-columns:1fr 1fr!important;column-gap:10px!important;row-gap:8px!important;padding-top:0!important}
+html body#lpRoot #enrollModal #dpList.lla-rows{display:grid!important;grid-template-columns:1fr 1fr!important;column-gap:10px!important;row-gap:10px!important;padding-top:0!important;padding-bottom:4px!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card{display:flex!important;flex-flow:row wrap!important;justify-content:space-between!important;align-items:center!important;align-content:center!important;column-gap:8px!important;row-gap:2px!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;padding:6px 10px 5px!important;margin:0!important;row-gap:0!important;border-radius:12px!important;border:1.5px solid #C5CFDC!important;background:#fff!important;box-shadow:0 1px 2px rgba(11,27,51,.06)!important;overflow:visible!important;position:relative!important;text-align:left!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-insession{display:none!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card > *{margin:0!important}
@@ -16803,13 +16817,31 @@ html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-seats{color:#B42318!
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-cohort{color:#0B3F9E!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-cohort span+span{color:#0B3F9E!important;font-weight:700!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-cohort span:first-child{display:none!important}
-html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-check{display:block!important;visibility:hidden!important;position:relative!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;order:5!important;flex:0 0 15px!important;margin:2px 0 0 auto!important;width:15px!important;height:15px!important;border:0!important;box-sizing:border-box!important;background:#1E6BFF!important;border-radius:50%!important;margin:0!important;transform:none!important;opacity:1!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-check{display:block!important;visibility:hidden!important;position:relative!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;order:5!important;flex:0 0 15px!important;margin:2px 0 0 auto!important;width:15px!important;height:15px!important;border:0!important;box-sizing:border-box!important;background:#1E6BFF!important;border-radius:50%!important;transform:none!important;opacity:1!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.on{border-color:#1E6BFF!important;background:#F3F7FF!important;box-shadow:inset 0 0 0 1px #1E6BFF!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.on .dp-check{visibility:visible!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-check::after{left:5.5px!important;top:2.5px!important;width:4px!important;height:8px!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card{transition:transform .12s ease,box-shadow .12s ease!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:active{transform:translateY(2px)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc{background:linear-gradient(180deg,#234C8F 0%,#143468 46%,#0B2247 100%)!important;border:1.5px solid #0B2247!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.25),0 3px 0 #06152E,0 9px 16px rgba(11,34,71,.30)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-wd{color:#9EC0F5!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-day{color:#fff!important;text-shadow:0 1px 0 rgba(0,0,0,.35)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-et{color:#fff!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-alt{color:#C6D6EF!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-seats{color:#FFC9BE!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-seats::before{background:#FF7A66!important;box-shadow:0 0 0 3px rgba(255,122,102,.22)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc.on{background:linear-gradient(180deg,#2B62BE 0%,#18448C 46%,#0E2D61 100%)!important;border-color:#8DBBFF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 2.5px #1E6BFF,0 3px 0 2.5px #0B3F9E,0 10px 18px rgba(30,107,255,.38)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-check{background:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-check::after{border-color:#0E2D61!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:not(.lla-vc){background:linear-gradient(180deg,#FFFFFF 0%,#FAFCFF 50%,#EAF0F9 100%)!important;border:1.5px solid #C2CFE2!important;box-shadow:inset 0 1px 0 #fff,0 3px 0 #B4C2D8,0 9px 16px rgba(11,27,51,.12)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:not(.lla-vc) .dp-wd{color:#1E6BFF!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:not(.lla-vc) .dp-day{color:#0B1B33!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:not(.lla-vc) .dp-cohort::before{box-shadow:0 0 0 3px rgba(30,107,255,.16)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:not(.lla-vc).on{background:linear-gradient(180deg,#FFFFFF 0%,#EDF4FF 50%,#D9E8FF 100%)!important;border-color:#1E6BFF!important;box-shadow:inset 0 1px 0 #fff,0 0 0 1.5px #1E6BFF,0 3px 0 1.5px #0B4FD0,0 10px 18px rgba(30,107,255,.26)!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:not(.lla-vc) .dp-check{box-shadow:0 1px 2px rgba(11,63,158,.4)!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-month{margin:2px 2px -4px!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-month:first-child{margin-top:4px!important}
-html body#lpRoot #enrollModal #dpList.lla-rows .lla-vn{margin:-2px 2px 0!important;font-size:12px!important;letter-spacing:-.005em!important;white-space:nowrap!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .lla-vn{margin:0 2px 0!important;font-size:12px!important;letter-spacing:-.005em!important;white-space:nowrap!important}
 html body#lpRoot #enrollModal.lla-ph1 #emStep2 > label.em-lb[for="emDate"]{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 }
 </style>
@@ -16823,15 +16855,36 @@ html body#lpRoot #enrollModal.lla-ph1 #emStep2 > label.em-lb[for="emDate"]{posit
     var row=m.querySelector('#emStep1 .em-phone'),cc=document.getElementById('emCc'),sel=document.getElementById('emCountry'),ph=document.getElementById('emPhone');
     if(!row||!cc||!sel||!ph) return;
     var lb=m.querySelector('label[for="emPhone"]'),old=ph.parentNode;
-    cc.appendChild(sel);                 /* the country list now opens when the code button is tapped */
+    cc.appendChild(sel);                 /* the same country field stays in the form; the list below only sets its value */
+    function flag(i){try{i=(i||'').toUpperCase();return i.length===2?String.fromCodePoint(127397+i.charCodeAt(0),127397+i.charCodeAt(1)):'';}catch(e){return '';}}
+    var fl=document.createElement('span'); fl.id='llaCcFlag'; fl.setAttribute('aria-hidden','true'); cc.insertBefore(fl,cc.firstChild);
+    cc.setAttribute('role','button'); cc.setAttribute('tabindex','0'); cc.setAttribute('aria-haspopup','listbox'); cc.setAttribute('aria-label','Change country code');
+    var pn=document.createElement('div'); pn.className='lla-cl'; pn.id='llaCl'; pn.hidden=true;
+    pn.innerHTML='<input type="search" class="lla-cl-s" placeholder="Search country" autocomplete="off" aria-label="Search country"><ul role="listbox"></ul>';
+    var ul=pn.querySelector('ul'),q=pn.querySelector('input');
+    function build(){ var f=(q.value||'').toLowerCase().trim(),n=0; ul.innerHTML='';
+      [].slice.call(sel.options).forEach(function(o){ var d=o.getAttribute('data-dial'); if(!o.value||!d||o.disabled) return; var nm=(o.textContent||'').trim();
+        if(f&&nm.toLowerCase().indexOf(f)<0&&('+'+d).indexOf(f)<0) return; n++;
+        var li=document.createElement('li'); li.setAttribute('role','option'); if(o.value===sel.value){li.className='on';li.setAttribute('aria-selected','true');}
+        var a=document.createElement('span'); a.className='f'; a.textContent=flag(o.value); var b=document.createElement('span'); b.className='n'; b.textContent=nm; var c=document.createElement('span'); c.className='d'; c.textContent='+'+d;
+        li.appendChild(a); li.appendChild(b); li.appendChild(c);
+        li.addEventListener('click',function(ev){ ev.stopPropagation(); if(sel.value!==o.value){ sel.value=o.value; sel.dispatchEvent(new Event('change',{bubbles:true})); } shut(); });
+        ul.appendChild(li); });
+      if(!n){ var e=document.createElement('div'); e.className='none'; e.textContent='No country found'; ul.appendChild(e); } }
+    function shut(){ pn.hidden=true; cc.classList.remove('open'); cc.setAttribute('aria-expanded','false'); }
+    function open(){ q.value=''; build(); pn.hidden=false; cc.classList.add('open'); cc.setAttribute('aria-expanded','true'); try{var s=ul.querySelector('li.on'); if(s) ul.scrollTop=Math.max(0,s.offsetTop-ul.offsetTop-44);}catch(e){} }
+    cc.addEventListener('click',function(ev){ ev.stopPropagation(); if(pn.hidden) open(); else shut(); });
+    cc.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(pn.hidden) open(); else shut(); } else if(ev.key==='Escape') shut(); });
+    q.addEventListener('input',build); pn.addEventListener('click',function(ev){ ev.stopPropagation(); });
+    document.addEventListener('click',function(ev){ if(!pn.hidden&&!pn.contains(ev.target)&&!cc.contains(ev.target)) shut(); });
     row.appendChild(ph);                 /* number field sits beside the code button */
     if(lb){ lb.textContent='Mobile number*'; row.parentNode.insertBefore(lb,row); }
     var h=document.createElement('p'); h.className='lla-ph-help'; h.id='llaPhHelp';
-    row.parentNode.insertBefore(h,row.nextSibling);
+    row.parentNode.insertBefore(h,row.nextSibling); row.parentNode.insertBefore(pn,h);
     if(old&&old!==row&&old.classList&&old.classList.contains('em-row')&&!old.children.length) old.style.display='none';
     m.classList.add('lla-ph1');
     function paint(){try{var o=sel.options[sel.selectedIndex],us=(sel.value||'US').toUpperCase()==='US';
-      ph.setAttribute('placeholder',us?'(201) 555-0123':'Mobile number');
+      fl.textContent=flag(sel.value||'US'); ph.setAttribute('placeholder',us?'(201) 555-0123':'Mobile number');
       h.innerHTML=(us?'Not a US number? ':'<b>'+((o&&o.textContent)||'')+'</b>. Wrong country? ')+'Tap <b>'+(document.getElementById('emCcDial').textContent||'+1')+'</b> to change country.';}catch(e){}}
     sel.addEventListener('change',function(){setTimeout(paint,0);}); paint(); setTimeout(paint,500);
   }catch(e){}}
