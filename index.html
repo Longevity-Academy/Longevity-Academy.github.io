@@ -16781,9 +16781,7 @@ document.addEventListener('DOMContentLoaded',run);run();
 #enrollModal.lla-ph1 .em-phone #emPhone{flex:1 1 auto!important;min-width:0!important;width:auto!important;margin:0!important}
 #enrollModal.lla-ph1 .lla-ph-help{margin:0 2px 16px;font:400 13.5px/1.4 Inter,-apple-system,sans-serif;font-style:normal;color:#5A6472}
 #enrollModal.lla-ph1 .lla-ph-help b{font-weight:600;color:#0B1B33}
-html body#lpRoot #enrollModal .dp-card.lla-insession .dp-date:not(.lla-nx),#enrollModal .dp-card.lla-insession .dp-date:not(.lla-nx){display:none!important}
-#enrollModal .dp-card .lla-nx-k{display:block;font:700 10.5px/1 Inter,-apple-system,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#0B5ED7;margin:0 0 4px}
-html body#lpRoot #enrollModal .dp-card.lla-insession .dp-late,#enrollModal .dp-card.lla-insession .dp-late{display:none!important}
+html body#lpRoot #enrollModal .dp-card.lla-insession,#enrollModal .dp-card.lla-insession{display:none!important}
 #enrollModal .dp-card .lla-open{display:block;margin-top:6px;font:500 11.5px/1.45 Inter,-apple-system,sans-serif;font-style:normal;color:#5A6472;text-align:left;white-space:normal}
 #enrollModal .dp-card .lla-open b{font-weight:600;color:#0B1B33}
 </style>
@@ -16809,28 +16807,37 @@ html body#lpRoot #enrollModal .dp-card.lla-insession .dp-late,#enrollModal .dp-c
       h.innerHTML=(us?'Not a US number? ':'<b>'+((o&&o.textContent)||'')+'</b>. Wrong country? ')+'Tap <b>'+(document.getElementById('emCcDial').textContent||'+1')+'</b> to change country.';}catch(e){}}
     sel.addEventListener('change',function(){setTimeout(paint,0);}); paint(); setTimeout(paint,500);
   }catch(e){}}
-  /* ---- (2) classes in session: show the next weekly class date ---- */
-  var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  /* ---- (2) classes in session: one card per upcoming weekly class date that is still open for enrollment ----
+     Each card selects the SAME #emDate option as before (same value, start date, course id, semester id). The date on the card is display only. */
+  var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],shown={};
   function dates(){try{
     var sel=document.getElementById('emDate'),list=document.getElementById('dpList'); if(!sel||!list) return;
-    var opts=[].slice.call(sel.querySelectorAll('option[data-start]')),cards=[].slice.call(list.querySelectorAll('.dp-card'));
+    var opts=[].slice.call(sel.querySelectorAll('option[data-start]')),cards=[].slice.call(list.querySelectorAll('.dp-card:not(.lla-vc)'));
     if(opts.length!==cards.length) return;      /* never guess which card is which */
-    var t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate()),any={};
-    cards.forEach(function(c,i){var o=opts[i]; if(c.querySelector('.lla-nx')||o.hasAttribute('data-soldout')) return;
+    [].slice.call(list.querySelectorAll('.lla-vc')).forEach(function(x){x.remove();});
+    var t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate()),v=[];
+    cards.forEach(function(c,i){var o=opts[i]; c.classList.remove('lla-insession'); if(o.hasAttribute('data-soldout')||o.disabled) return;
       var p=o.getAttribute('data-start').split('-'),st=new Date(+p[0],+p[1]-1,+p[2]); if(!(st<t0)) return;
-      var last=new Date(+p[0],+p[1]-1,+p[2]+14),wk=Math.ceil(Math.round((t0-st)/864e5)/7),nx=new Date(+p[0],+p[1]-1,+p[2]+7*wk); if(nx>last) nx=last;
-      var d=document.createElement('span'); d.className='dp-date lla-nx';
-      d.innerHTML='<span class="dp-wd">'+WD[nx.getDay()]+'</span><span class="dp-day">'+MN[nx.getMonth()]+' '+nx.getDate()+'</span>';
-      var k=document.createElement('span'); k.className='lla-nx-k'; k.textContent='Next class';
-      var od=c.querySelector('.dp-date');       /* the original date stays first in the card (other display scripts read it); it is only hidden */
-      if(!od) return; c.insertBefore(d,od.nextSibling); c.insertBefore(k,c.firstChild);
-      var n=document.createElement('span'); n.className='lla-open';
-      n.innerHTML='Semester opened <b>'+MN[st.getMonth()]+' '+st.getDate()+'</b><br>Enrollment until <b>'+MN[last.getMonth()]+' '+last.getDate()+'</b>';
-      var chk=c.querySelector('.dp-check'); c.insertBefore(n,chk||null);
-      c.classList.add('lla-insession'); any[o.getAttribute('data-month')]=1;
+      var last=new Date(+p[0],+p[1]-1,+p[2]+14),n=0;
+      for(var w=1;w<=2;w++){var d=new Date(+p[0],+p[1]-1,+p[2]+7*w); if(d<t0||d>last) continue; v.push({o:o,c:c,d:d,st:st,last:last,first:n===0}); n++;}
+      if(n) c.classList.add('lla-insession');
     });
-    [].slice.call(list.querySelectorAll('.dp-month')).forEach(function(h){var b=h.querySelector('b'),s=h.querySelector('span');
-      if(b&&s&&/Classes in session/.test(s.textContent)) s.textContent='Next class this week';});
+    if(!v.length) return;
+    v.sort(function(a,b){return a.d-b.d;});
+    var anchor=null; cards.forEach(function(c){ if(c.classList.contains('lla-insession')) anchor=c; });
+    var ref=anchor.nextSibling;
+    v.forEach(function(x){var o=x.o,key=o.getAttribute('data-start'),iso=x.d.getFullYear()+'-'+(x.d.getMonth()+1)+'-'+x.d.getDate();
+      var on=sel.value===o.value&&(shown[key]?shown[key]===iso:x.first);
+      var c=document.createElement('button'); c.type='button'; c.className='dp-card lla-vc'+(on?' on':''); c.setAttribute('role','radio'); c.setAttribute('aria-checked',on?'true':'false');
+      c.innerHTML='<span class="dp-date"><span class="dp-wd">'+WD[x.d.getDay()]+'</span><span class="dp-day">'+MN[x.d.getMonth()]+' '+x.d.getDate()+'</span></span>'
+        +'<span class="dp-times"><span class="dp-et">'+o.getAttribute('data-et')+' EST</span><span class="dp-alt">'+o.getAttribute('data-pt')+' PST</span></span>'
+        +(o.getAttribute('data-seats')?'<span class="dp-seats">'+o.getAttribute('data-seats')+' seats left</span>':'')
+        +'<span class="lla-open">Semester opened <b>'+MN[x.st.getMonth()]+' '+x.st.getDate()+'</b><br>Enrollment until <b>'+MN[x.last.getMonth()]+' '+x.last.getDate()+'</b></span>'
+        +'<span class="dp-check" aria-hidden="true"></span>';
+      c.addEventListener('click',function(){ shown[key]=iso; if(sel.value!==o.value){ x.c.click(); } else { dates(); } });
+      list.insertBefore(c,ref);
+    });
+    [].slice.call(list.querySelectorAll('.dp-month')).forEach(function(h){var s=h.querySelector('span'); if(s&&/Classes in session/.test(s.textContent)) s.textContent='Seats still open';});
   }catch(e){}}
   function run(){phone();dates();}
   run(); document.addEventListener('DOMContentLoaded',run); window.addEventListener('load',run);
