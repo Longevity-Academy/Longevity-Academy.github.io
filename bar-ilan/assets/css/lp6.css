@@ -1,0 +1,53 @@
+/* lp6: colour folds, photo methodology, hero + header matched to reference. 10 Dec 2026 */
+:root{--et:#006EFF;--deep:#02091C}
+/* buttons: brand blue */
+.btn-grad,.bright .btn-grad{background:var(--et);color:#fff;box-shadow:0 16px 34px -18px rgba(0,110,255,.7)}
+.btn-grad:hover,.bright .btn-grad:hover{background:#0A5BD6}
+.bright .lbl{color:var(--et)}
+.bright .lbl::before{background:var(--et)!important}
+.bright .aud-card .n{color:var(--et);-webkit-text-fill-color:var(--et)}
+/* header: same bar as reference */
+.hdr,.hdr.on{background:rgba(2,9,28,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hdr .btn-grad.cta,.hero .btn-grad{background:var(--et);color:#fff;border-radius:2px;box-shadow:none;white-space:nowrap}
+.hdr .btn-grad.cta:hover{background:#0A5BD6}
+/* hero: same geometry as reference */
+.hero::before{z-index:1}
+.hero::after{z-index:1}
+.hero .wrap{position:relative;z-index:2;padding:120px 24px 64px}
+.hero .issuer{max-width:620px}
+@media (max-width:760px){.hero .wrap{padding:120px 24px 40px}}
+/* navy folds */
+.bright.t-navy{background:linear-gradient(180deg,#02091C 0%,#0A1E3A 100%);color:#fff}
+.bright.t-navy::before{background:radial-gradient(900px 520px at 100% 0%,rgba(0,110,255,.28),transparent 62%)}
+.bright.t-navy h2,.bright.t-navy .shead h2{color:#fff}
+.bright.t-navy .lbl{color:#7AB2EC}
+.bright.t-navy .lbl::before{background:#7AB2EC!important}
+.bright.t-navy .lede{color:rgba(255,255,255,.82)}
+/* methodology: four photo stages */
+.stages{list-style:none;margin:clamp(12px,2vw,28px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:s}
+.stages li{position:relative;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(0,0,0,.7);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.stages li:hover{transform:translateY(-8px)}
+.stages figure{margin:0;aspect-ratio:4/3;overflow:hidden}
+.stages img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
+.stages li:hover img{transform:scale(1.06)}
+.stages span{display:block;margin:20px 22px 0;font:700 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--et)}
+.stages h3{margin:10px 22px 0;font:400 24px/1.18 var(--serif);color:#0A1E3A!important}
+.stages p{margin:10px 22px 24px;font-size:15px;line-height:1.4;color:#3E5677}
+.t-navy .m4{border-top:0;margin-top:clamp(28px,4vw,52px);gap:14px}
+.t-navy .m4 li,.t-navy .m4 li+li{padding:20px 22px;border:1px solid rgba(255,255,255,.18);border-radius:14px;margin:0;display:flex;align-items:baseline;gap:14px}
+.t-navy .m4 b{color:#7AB2EC!important}
+.t-navy .m4 h3{color:#fff!important;font-size:32px;margin:0}
+@media (max-width:1000px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.stages{grid-template-columns:1fr;gap:16px}.stages figure{aspect-ratio:16/9}.t-navy .m4{grid-template-columns:repeat(2,minmax(0,1fr))}.t-navy .m4 h3{font-size:26px}}
+/* tuition on navy */
+.t-navy .plan.feat{background:linear-gradient(165deg,#0A5BD6,#006EFF);box-shadow:0 50px 100px -50px rgba(0,110,255,.8)}
+.t-navy .plan.feat .ticks li::before{background-color:rgba(255,255,255,.22)}
+.t-navy .plan.feat .wyg,.t-navy .plan.feat .per{color:#E3EEFF}
+.t-navy .plan.feat .btn-grad{background:#fff;color:#0A1E3A}
+/* register on navy */
+.t-navy .cred{background:linear-gradient(165deg,#12305C,#1B4B8F);box-shadow:0 0 0 1px rgba(255,255,255,.16),0 50px 100px -50px rgba(0,0,0,.8)}
+/* header fits the longer button */
+.nav a{font-size:13.5px;padding:8px 9px}
+.hdr .cta{min-height:40px;padding:0 16px;font-size:13.5px}
+@media (min-width:1101px){.hdr .bar{height:64px;gap:14px}}
+.hdr .cta{margin-left:auto}
