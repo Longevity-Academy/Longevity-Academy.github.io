@@ -164,21 +164,21 @@
           var prior=new URLSearchParams(old.value);
           if(!ids.some(function(k){return p.has(k);}) ||
             (document.referrer.startsWith(location.origin+'/bar-ilan/') &&
-             ids.every(function(k){return p.getAll(k).length<=1 && p.get(k)===prior.get(k);})))p=prior;
+             p.getAll('cid').filter(function(v){return ['116641','116770'].includes(v);})[0]===prior.get('cid')))p=prior;
         }
       }catch(e){}
     }
+    /* Tolerant of inherited ad-account URL suffixes: the first valid campaign ID wins and an unknown ad group value is dropped, never the lead. */
     var next=new URLSearchParams();
-    ids.concat(tags).forEach(function(k){
-      if(p.getAll(k).length>1)throw Error('duplicate');
+    var cid=p.getAll('cid').filter(function(v){return ['116641','116770'].includes(v);})[0];
+    if(!cid)throw Error('unmapped');
+    next.set('cid',cid);
+    if(cid==='116641' && p.getAll('adGroupID').includes('108721'))next.set('adGroupID','108721');
+    tags.forEach(function(k){
       var v=p.get(k);
-      if(!v)return;
-      if(v.length>500 || /[\u0000-\u001f;{}]/.test(v))throw Error('invalid');
+      if(!v || v.length>500 || /[\u0000-\u001f;{}]/.test(v))return;
       next.set(k,v);
     });
-    if(!['116641','116770'].includes(next.get('cid')))throw Error('unmapped');
-    if(next.has('adGroupID') && !/^[1-9]\d{3,11}$/.test(next.get('adGroupID')))throw Error('invalid group');
-    if(next.has('adGroupID')&&(next.get('adGroupID')!=='108721'||next.get('cid')!=='116641'))throw Error('group mismatch');
     if(next.toString().length>2000)throw Error('too long');
     return next;
   }
