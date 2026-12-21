@@ -201,7 +201,7 @@
     var phone=window.LLA_US.validatePhone(values.get('phone'));
     var p=new URLSearchParams(params);
     if(!approved)tags.forEach(function(k){p.delete(k);});
-    var notes=['US State: '+state,'Bar-Ilan certificate','Background: '+values.get('background'),'Qualification: '+values.get('goal'),'Timing: '+values.get('timing'),'Contact consent: yes','Request: '+(values.get('topic')||'Program information')];
+    var notes=['US State: '+state,'Bar-Ilan certificate','Contact consent: yes','Request: '+(values.get('topic')||'Program information')];
     return {ProductID:26,FirstName:name.shift(),LastName:name.join(' '),Email:values.get('email').trim(),MobilePhone:phone.e164,CountryIsoCode:'US',CountryIsoCodeByIp:'US',State:state,StateProvinceRegion:state,LandingPage:location.origin+location.pathname+'?'+p.toString(),UserAgent:navigator.userAgent,ReferringSite:document.referrer?new URL(document.referrer).origin:location.hostname,QueryString:p.toString(),AdminNotes:notes.join(' | ').slice(0,4000),DynamicParameters:Array.from(p, function(pair){return pair.join('=');}).join(';')};
   }
   form.addEventListener('submit', async function (e) {
