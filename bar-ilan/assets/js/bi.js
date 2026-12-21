@@ -219,14 +219,11 @@
       var endpoint='https://eteacher-leads-proxy.gitter-omri.workers.dev/leads/production';
       var res=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',signal:ctrl.signal,referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload())});
       status=res.status;
-      if(status!==200||/text\/html/i.test(res.headers.get('content-type')||''))throw Error('not confirmed');
-      var body=await res.text();
-      if(!body.trim())throw Error('missing receipt');
-      if(body.trim()){
-        var result=JSON.parse(body);
-        if(!result||result.error||result.Error||result.success===false||result.ok===false||result.Success===false||result.IsSuccess===false||typeof result==='string'||Array.isArray(result))throw Error('rejected');
-        if(![result.success,result.ok,result.Success,result.IsSuccess].includes(true))throw Error('unknown receipt');
-      }
+      if(status!==200)throw Error('not confirmed');
+      /* Same acceptance rule as the Longevity forms: HTTP 200 from the relay. An explicit refusal in the body still counts as a failure. */
+      var body='';try{body=await res.text();}catch(e){}
+      var result=null;try{result=JSON.parse(body);}catch(e){}
+      if(result&&typeof result==='object'&&(result.error||result.Error||[result.success,result.ok,result.Success,result.IsSuccess].includes(false)))throw Error('rejected');
       complete=true;form.hidden=true;thanks.hidden=false;thanks.focus();report('lead_form_submit','ok');
     }catch(err){
       error.textContent='We could not confirm your request. Your details are still here. Please try again later.';
