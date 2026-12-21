@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-v4-review">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="assets/css/bi.css?v=12">
 <script>
 (function(){var d=document.documentElement;d.className+=' js';if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.className+=' anim';setTimeout(function(){if(!window.__biReady)d.classList.remove('anim')},3500)}})();
-window.LLA_CONFIG = { ga4: 'G-XXXXXXXXXX', googleAds: 'AW-XXXXXXXXXX', metaPixel: 'XXXXXXXXXXXXXXX', crmEndpoint: '', whatsapp: '12029494750' };
+window.LLA_CONFIG = { releaseLeads: true, releaseTags: true, whatsapp: '12029494750' };
 window.dataLayer = window.dataLayer || [];
 function gtag(){ dataLayer.push(arguments); }
 gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
@@ -462,7 +462,7 @@ gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_pe
       </article>
       <div id="formhome" data-rv>
         <div id="formbox">
-          <form id="lead-form" class="form" novalidate>
+          <form id="lead-form" class="form" method="post" novalidate>
             <h3>Request program information</h3>
             <p class="intro">Three short questions. Less than a minute.</p>
             <div class="fld"><label for="f-name">Full name</label><input id="f-name" name="name" autocomplete="name" required data-msg="Please enter your name."><span class="err" aria-live="polite"></span></div>
@@ -470,17 +470,19 @@ gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_pe
               <div class="fld"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required data-msg="Please enter a valid email address."><span class="err" aria-live="polite"></span></div>
               <div class="fld"><label for="f-phone">Mobile phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required data-msg="Please enter a valid phone number."><span class="err" aria-live="polite"></span></div>
             </div>
-            <p class="otp-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><b>One-time code.</b> We send a 6-digit code by SMS to verify your phone number.</span></p>
+            <div class="fld"><label for="f-state">US state or DC</label><select id="f-state" name="state" required data-msg="Please select your state."><option value="">Select your state</option></select><span class="err" aria-live="polite"></span></div>
+            <input type="hidden" name="topic">
             <div class="fld"><label for="f-bg">1. Your professional background</label><select id="f-bg" name="background" required data-msg="Please choose one."><option value="">Choose one</option><option>Health promotion or public health</option><option>Nursing or health systems</option><option>Welfare, employee wellbeing or human resources</option><option>Local authority</option><option>Elder care</option><option>Nonprofit, civil-society or community organization</option><option>Other</option></select><span class="err" aria-live="polite"></span></div>
             <div class="fld"><label for="f-goal">2. Your qualification</label><select id="f-goal" name="goal" required data-msg="Please choose one."><option value="">Choose one</option><option>Relevant academic degree</option><option>Recognized professional qualification</option><option>Substantial relevant experience</option><option>None of these yet</option></select><span class="err" aria-live="polite"></span></div>
             <div class="fld"><label for="f-timing">3. When do you expect to enroll?</label><select id="f-timing" name="timing" required data-msg="Please choose one."><option value="">Choose one</option><option>Planned first cohort: February 2027, subject to final approval</option><option>Later</option><option>I’m still exploring</option></select><span class="err" aria-live="polite"></span></div>
             <label class="consent-row"><input type="checkbox" name="consent" required data-msg="Please confirm to continue."><span>I agree to be contacted about this program and accept the <a href="legal.html#privacy">privacy policy</a>.</span></label>
             <span class="consent-err" aria-live="polite"></span>
             <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term"><input type="hidden" name="gclid"><input type="hidden" name="fbclid">
-            <button class="btn block" type="submit">Request program information <svg aria-hidden="true"><use href="#arr"/></svg></button>
+            <p id="lead-error" role="alert" style="color:#972111;margin:10px 0" hidden></p>
+            <button class="btn block" type="submit" disabled>Request program information <svg aria-hidden="true"><use href="#arr"/></svg></button>
             <p class="fine">Your details go to Longevity Life Academy, operated by eTeacher Group.</p>
           </form>
-          <div id="thanks" class="thanks" hidden tabindex="-1"><h3>Enter your code</h3><p>We sent a 6-digit code by SMS to your phone.</p><div class="otp-boxes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="pv">Preview of the verification step. The form is not connected yet: no code is sent and no details are stored.</p></div>
+          <div id="thanks" class="thanks" hidden tabindex="-1"><h3>Thank you for your interest.</h3><p>We received your request. A Longevity Life Academy advisor will contact you about the Bar-Ilan certificate.</p></div>
         </div>
       </div>
     </div>
@@ -596,7 +598,8 @@ gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_pe
 </div>
 <div class="cookie" role="dialog" aria-label="Cookie preferences" hidden><p>We use cookies to understand how this page is used and to improve it. Analytics and advertising cookies are only set with your consent. <a href="legal.html#cookies">Cookie policy</a></p><div class="row"><button class="btn" type="button" data-consent="all">Accept</button><button class="btn alt" type="button" data-consent="none">Decline</button></div></div>
 <script src="assets/js/hero4.js?v=2" defer></script>
-<script src="assets/js/bi.js?v=1" defer></script>
-<script src="assets/js/review.js?v=1" defer></script>
+<script src="assets/js/nanp-state-autofill.js?v=bi1" defer></script>
+<script src="assets/js/route.js?v=1" defer></script>
+<script src="assets/js/bi.js?v=lead3" defer></script>
 </body>
 </html>

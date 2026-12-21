@@ -7,6 +7,12 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var desk = function () { return window.innerWidth > 820; };
   window.__biReady = true;
+  function resolveJournalLink(){
+    var target={'#opportunities':'audience','#certification':'barilan'}[location.hash];
+    if (target && d.getElementById(target)) d.getElementById(target).scrollIntoView();
+  }
+  resolveJournalLink();
+  window.addEventListener('hashchange',resolveJournalLink);
 
   /* header + mobile menu */
   var hdr = $('.hdr'), mbtn = $('.mbtn'), mnav = $('#mnav');
@@ -82,7 +88,8 @@
     lastFocus = d.activeElement;
     slot.appendChild(formbox); modal.hidden = false; lock(true);
     var topic = $('#lead-form [name=topic]'); if (topic) topic.value = src || '';
-    var f = $('#f-name'); if (f && !$('#lead-form').hidden) setTimeout(function () { f.focus(); }, 60);
+    var f = $('#lead-form').hidden ? $('#thanks') : $('#f-name');
+    if (f) f.focus({preventScroll:true});
     push('form_open', { source: src || '' });
   }
   function closeForm() {
@@ -126,7 +133,8 @@
   function check(el) {
     var ok = el.type === 'checkbox' ? el.checked : !!el.value.trim();
     if (ok && el.type === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim());
-    if (ok && el.type === 'tel') ok = el.value.replace(/\D/g, '').length >= 7;
+    if (ok && el.type === 'tel') ok = !/[a-z]/i.test(el.value) && !!window.LLA_US && window.LLA_US.validatePhone(el.value).ok;
+    if (el.name === 'name') ok = el.value.trim().split(/\s+/).length >= 2;
     var box = el.closest('.fld'), err = box ? $('.err', box) : $('.consent-err', form);
     if (box) box.classList.toggle('bad', !ok);
     if (err) err.textContent = ok ? '' : (el.dataset.msg || 'Required.');
@@ -137,26 +145,113 @@
     el.addEventListener('blur', function () { if (el.value || el.type === 'checkbox') check(el); });
     el.addEventListener('change', function () { check(el); });
   });
-  form.addEventListener('submit', function (e) {
+  var states='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+  states.forEach(function(s){$('#f-state').add(new Option(s,s));});
+  $('#f-name').dataset.msg='Please enter your first and last name.';
+  $('#f-phone').dataset.msg='Please enter a US phone number with area code.';
+  var button=$('button[type=submit]',form), error=$('#lead-error'), busy=false, complete=false;
+  var live=location.origin==='https://www.longevitylifeacademy.com' && ['/bar-ilan/','/bar-ilan/index.html'].includes(location.pathname);
+  var approved=false;
+  var key='bar-ilan:search:v1', params=new URLSearchParams();
+  var ids=['cid','adGroupID'], tags=['gclid','gbraid','wbraid','fbclid','utm_source','utm_medium','utm_campaign','utm_term','utm_content','google_adgroup_id'];
+  var current=new URLSearchParams(location.search.slice(1).replace(/\?(?=[a-zA-Z_]+=)/g,'&'));
+  function readSource(){
+    var p=current;
+    if(!tags.some(function(k){return p.has(k);}) && localStorageSafe()){
+      try{
+        var old=JSON.parse(sessionStorage.getItem(key));
+        if(old && Date.now()-old.time<1800000 && Date.now()>=old.time){
+          var prior=new URLSearchParams(old.value);
+          if(!ids.some(function(k){return p.has(k);}) ||
+            (document.referrer.startsWith(location.origin+'/bar-ilan/') &&
+             ids.every(function(k){return p.getAll(k).length<=1 && p.get(k)===prior.get(k);})))p=prior;
+        }
+      }catch(e){}
+    }
+    var next=new URLSearchParams();
+    ids.concat(tags).forEach(function(k){
+      if(p.getAll(k).length>1)throw Error('duplicate');
+      var v=p.get(k);
+      if(!v)return;
+      if(v.length>500 || /[\u0000-\u001f;{}]/.test(v))throw Error('invalid');
+      next.set(k,v);
+    });
+    if(!['116641','116770'].includes(next.get('cid')))throw Error('unmapped');
+    if(next.has('adGroupID') && !/^[1-9]\d{3,11}$/.test(next.get('adGroupID')))throw Error('invalid group');
+    if(next.has('adGroupID')&&(next.get('adGroupID')!=='108721'||next.get('cid')!=='116641'))throw Error('group mismatch');
+    if(next.toString().length>2000)throw Error('too long');
+    return next;
+  }
+  function localStorageSafe(){
+    try{return localStorage.getItem('bi_consent')==='all';}catch(e){return false;}
+  }
+  function remember(){
+    try{if(approved && params.has('cid'))sessionStorage.setItem(key,JSON.stringify({time:Date.now(),value:params.toString()}));
+      else sessionStorage.removeItem(key);}catch(e){}
+  }
+  try{params=readSource();}catch(e){remember();}
+  function report(ev,status){
+    var o={form_id:form.id,crm_status:status,env:'production',cid:params.get('cid'),adGroupID:params.get('adGroupID')||''};
+    if(approved)tags.forEach(function(k){if(params.has(k))o[k]=params.get(k);});
+    if(!approved && ev==='lead_form_submit')return;
+    try{push(ev,o);}catch(e){}
+  }
+  function payload(){
+    var values=new FormData(form), name=values.get('name').trim().split(/\s+/),state=values.get('state');
+    var phone=window.LLA_US.validatePhone(values.get('phone'));
+    var p=new URLSearchParams(params);
+    if(!approved)tags.forEach(function(k){p.delete(k);});
+    var notes=['US State: '+state,'Bar-Ilan certificate','Background: '+values.get('background'),'Qualification: '+values.get('goal'),'Timing: '+values.get('timing'),'Contact consent: yes','Request: '+(values.get('topic')||'Program information')];
+    return {ProductID:26,FirstName:name.shift(),LastName:name.join(' '),Email:values.get('email').trim(),MobilePhone:phone.e164,CountryIsoCode:'US',CountryIsoCodeByIp:'US',State:state,StateProvinceRegion:state,LandingPage:location.origin+location.pathname+'?'+p.toString(),UserAgent:navigator.userAgent,ReferringSite:document.referrer?new URL(document.referrer).origin:location.hostname,QueryString:p.toString(),AdminNotes:notes.join(' | ').slice(0,4000),DynamicParameters:Array.from(p, function(pair){return pair.join('=');}).join(';')};
+  }
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
+    if(busy||complete)return;
+    error.hidden=true;
     var bad = $$('[required]', form).filter(function (el) { return !check(el); });
     if (bad.length) { bad[0].focus(); return; }
-    var data = {}; new FormData(form).forEach(function (v, k) { data[k] = v; });
-    data.page = location.href;
-    function done() { form.hidden = true; thanks.hidden = false; thanks.focus(); push('lead_submit', { background: data.background, timing: data.timing }); }
-    if (CFG.crmEndpoint) {
-      fetch(CFG.crmEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(done, done);
-    } else { done(); }
+    if(!params.has('cid')||!live||CFG.releaseLeads!==true){
+      error.textContent='This form is not available through this link. Please use the original program invitation.';error.hidden=false;return;
+    }
+    busy=true;button.disabled=true;form.setAttribute('aria-busy','true');
+    var ctrl=new AbortController(), timer=setTimeout(function(){ctrl.abort();},15000),status=0;
+    try{
+      var endpoint='https://eteacher-leads-proxy.gitter-omri.workers.dev/leads/production';
+      var res=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',signal:ctrl.signal,referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload())});
+      status=res.status;
+      if(status!==200||/text\/html/i.test(res.headers.get('content-type')||''))throw Error('not confirmed');
+      var body=await res.text();
+      if(!body.trim())throw Error('missing receipt');
+      if(body.trim()){
+        var result=JSON.parse(body);
+        if(!result||result.error||result.Error||result.success===false||result.ok===false||result.Success===false||result.IsSuccess===false||typeof result==='string'||Array.isArray(result))throw Error('rejected');
+        if(![result.success,result.ok,result.Success,result.IsSuccess].includes(true))throw Error('unknown receipt');
+      }
+      complete=true;form.hidden=true;thanks.hidden=false;thanks.focus();report('lead_form_submit','ok');
+    }catch(err){
+      error.textContent='We could not confirm your request. Your details are still here. Please try again later.';
+      error.hidden=false;report('bi_lead_rejected',status);
+    }finally{clearTimeout(timer);busy=false;button.disabled=complete;form.removeAttribute('aria-busy');}
   });
+  if(!params.has('cid')){
+    error.textContent='Please open your original program invitation to request information, or contact us on WhatsApp.';
+    error.hidden=false;
+    Array.from(form.elements).forEach(function(el){el.disabled=true;});
+  }else button.disabled=false;
 
   /* cookie consent */
   var cookie = $('.cookie'), KEY = 'bi_consent';
   function showCookie(on) { cookie.hidden = !on; root.classList.toggle('has-cookie', on); }
   function consent(v) {
+    approved=v==='all';remember();
     try { localStorage.setItem(KEY, v); } catch (e) {}
     if (typeof window.gtag === 'function') {
       var g = v === 'all' ? 'granted' : 'denied';
       window.gtag('consent', 'update', { ad_storage: g, ad_user_data: g, ad_personalization: g, analytics_storage: g });
+    }
+    if(approved&&live&&CFG.releaseTags===true&&!d.getElementById('bi-gtm')){
+      push('gtm.js',{'gtm.start':Date.now()});
+      var script=d.createElement('script');script.id='bi-gtm';script.async=true;script.src='https://www.googletagmanager.com/gtm.js?id=GTM-PMRKXXJV';d.head.appendChild(script);
     }
     showCookie(false);
   }
