@@ -16843,6 +16843,21 @@ html body#lpRoot #enrollModal #dpList.lla-rows .lla-vn{margin:0 2px!important;fo
 @media (prefers-reduced-motion:reduce){html body#lpRoot #enrollModal #dpList.lla-rows .dp-card{transition:none!important}html body#lpRoot #enrollModal #dpList.lla-rows .dp-card:active{transform:none!important}}
 html body#lpRoot #enrollModal.lla-ph1 #emStep2 > label.em-lb[for="emDate"]{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 }
+/* 22 Dec 2026 (Omri): Jan 10 badge on wide screens drawn as one clean pill. Look only. */
+@media (min-width:900px){
+html body#lpRoot #enrollModal #dpList .dp-card .dp-cohort{display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;white-space:nowrap!important;gap:0!important;margin-top:3px!important;padding:2px 9px!important;border-radius:999px!important;font:600 11.5px/16px Inter,-apple-system,BlinkMacSystemFont,sans-serif!important;color:#0B3F9E!important;background:#EAF1FF!important;border:1px solid #C3D6FF!important;box-shadow:none!important;max-width:100%!important;overflow:hidden!important}
+html body#lpRoot #enrollModal #dpList .dp-card .dp-cohort span:first-child{display:none!important}
+html body#lpRoot #enrollModal #dpList .dp-card .dp-cohort span+span{font-weight:600!important;color:#0B3F9E!important}
+html body#lpRoot #enrollModal #dpList .dp-card .dp-cohort span+span::before{display:none!important;content:none!important}
+/* four December dates: tighten the gaps under the list so the button and the lines under it stay fully in view */
+html body#lpRoot #enrollModal #emStep2 #dp{margin-bottom:4px!important}
+html body#lpRoot #enrollModal #emStep2{padding-bottom:6px!important}
+html body#lpRoot #enrollModal .em-dialog .mock-footer.mock-footer.mock-footer{margin-top:8px!important}
+}
+/* short wide screens (laptops): keep the Continue button and the lines under it pinned in view while the dates scroll */
+@media (min-width:900px) and (max-height:889px){
+html body#lpRoot #enrollModal .em-dialog > .mock-footer.mock-footer.mock-footer{position:sticky!important;bottom:-24px!important;z-index:5!important;background:#fff!important;padding:10px 0 24px!important;margin-bottom:-24px!important;box-shadow:0 -10px 14px -10px rgba(10,20,40,.14)!important}
+}
 </style>
 <script id="lla-form-clarity-20261216-js">
 (function(){try{
@@ -16889,7 +16904,7 @@ html body#lpRoot #enrollModal.lla-ph1 #emStep2 > label.em-lb[for="emDate"]{posit
   }catch(e){}}
   /* ---- (2) classes in session: one card per upcoming weekly class date that is still open for enrollment ----
      Each card selects the SAME #emDate option as before (same value, start date, course id, semester id). The date on the card is display only. */
-  var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],shown={},SEATS={'2026-12-16':2,'2026-12-17':3,'2026-12-23':6,'2026-12-24':4,'2026-12-30':6,'2026-12-31':4};  /* seats text per shown date, set by Omri 16 Dec 2026; display only */
+  var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],shown={},SEATS={'2026-12-16':2,'2026-12-17':3,'2026-12-23':2,'2026-12-24':3,'2026-12-30':0,'2026-12-31':0};  /* seats text per shown date, set by Omri 16 Dec 2026; display only */
   function dates(){try{
     var sel=document.getElementById('emDate'),list=document.getElementById('dpList'); if(!sel||!list) return;
     var opts=[].slice.call(sel.querySelectorAll('option[data-start]')),cards=[].slice.call(list.querySelectorAll('.dp-card:not(.lla-vc)'));
@@ -16912,7 +16927,7 @@ html body#lpRoot #enrollModal.lla-ph1 #emStep2 > label.em-lb[for="emDate"]{posit
     v.forEach(function(x){var o=x.o,key=o.getAttribute('data-start');
       x.key=key; x.iso=x.d.getFullYear()+'-'+(x.d.getMonth()+1)+'-'+x.d.getDate();
       x.on=sel.value===o.value&&(shown[key]?shown[key]===x.iso:x.first);
-      x.seats=SEATS[x.d.getFullYear()+'-'+String(x.d.getMonth()+1).padStart(2,'0')+'-'+String(x.d.getDate()).padStart(2,'0')]||o.getAttribute('data-seats'); });
+      var sk=x.d.getFullYear()+'-'+String(x.d.getMonth()+1).padStart(2,'0')+'-'+String(x.d.getDate()).padStart(2,'0'); x.seats=(sk in SEATS)?SEATS[sk]:o.getAttribute('data-seats'); });   /* 0 = no seats label on that date (Omri 22 Dec 2026) */
     var sig=(small?'s':'d')+v.map(function(x){return x.o.value+'|'+x.iso+'|'+(x.on?1:0)+'|'+(x.seats||'');}).join(';');
     if(list.__llaSig===sig&&old.length===v.length+1&&old.every(function(x){return x.parentNode===list;})) return;   /* already drawn: change nothing */
     old.forEach(function(x){x.remove();});
