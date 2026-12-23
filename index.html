@@ -16961,5 +16961,8 @@ html body#lpRoot #enrollModal .em-dialog > .mock-footer.mock-footer.mock-footer{
   try{ m.addEventListener('click',function(){ later(); setTimeout(later,150); },true); }catch(e){}
 }catch(e){}})();
 </script>
+<script id="lla-return-unlock-20261222">/* 22 Dec 2026: a buyer who comes back from the payment page with the phone's Back button found Continue still locked on "Opening secure payment". Unlock it on return. Display state only: no order, price, date or tracking logic is touched. */
+window.addEventListener('pageshow',function(e){if(!e.persisted)return;try{var b=document.getElementById('emGo2');if(b&&b.disabled&&/Opening secure payment/.test(b.textContent)){b.disabled=false;b.textContent='Continue';}}catch(_){}});
+</script>
 </body>
 </html>
