@@ -16284,8 +16284,8 @@ a.lg-buy:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(16,185,129
     var s2=document.getElementById('emStep2'), onS2=!!(s2&&s2.classList.contains('on')); m.classList.toggle('lla-s2',onS2);
     var r=g.getBoundingClientRect(), H=vh();
     var visible = r.height>0 && r.top>=0 && r.bottom<=H+1 && getComputedStyle(g).display!=='none';
-    if(onS2){ m.classList.remove('lla-fixfoot'); } /* plan & date screen: Continue stays in the flow, never pinned */
-    else if(!visible){ m.classList.add('lla-fixfoot'); r=g.getBoundingClientRect(); visible = r.height>0 && r.top>=0 && r.bottom<=H+1; }
+    if(onS2){ if(m.classList.contains('lla-fixfoot')) m.classList.remove('lla-fixfoot'); } /* plan & date screen: Continue stays in the flow, never pinned */
+    else if(!visible){ if(!m.classList.contains('lla-fixfoot')) m.classList.add('lla-fixfoot'); r=g.getBoundingClientRect(); visible = r.height>0 && r.top>=0 && r.bottom<=H+1; }
     if(!told){ told=true; try{ if(window.fbq) fbq('trackCustom', visible?'LLA_Popup_ContinueVisible':'LLA_Popup_ContinueHidden', {vh:Math.round(H), inner:window.innerHeight, dialog_h:Math.round((m.querySelector('.em-dialog')||g).getBoundingClientRect().height), ua:navigator.userAgent.slice(0,80)}); }catch(e){} }
   }
   try{ new MutationObserver(function(){ setTimeout(guard,50); setTimeout(guard,400); }).observe(m,{attributes:true,attributeFilter:['class'],subtree:true}); }catch(e){}
