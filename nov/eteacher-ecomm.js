@@ -96,7 +96,8 @@ var BLUEPRINT_CLASSES = [{"courseId":170275,"semesterId":2395,"start":"2026-11-2
   function activePrice(){
     var pl = resolvePlan();
     if (pl === 'monthly' && bfDuoPartner()) return { plan: 'monthly', firstPayment: 158, numberOfPayments: 5, leftToPay: 1152 };
-    if (pl === 'monthly' && bfSaleOn()) return { plan: 'monthly', firstPayment: 79, numberOfPayments: 5, leftToPay: 676 };
+    /* 23 Dec 2026: the $79 month 1 guarantee of 7 Dec ended with the Black Friday date (Dec 16 PT) while the $79 offer itself runs to Dec 31, 11:59:59 PM ET. The guarantee now runs to the offer deadline. The 2-seat add-on keeps its own Dec 16 end. */
+    if (pl === 'monthly' && (bfSaleOn() || Date.now() <= Date.parse('2026-12-31T23:59:59-05:00'))) return { plan: 'monthly', firstPayment: 79, numberOfPayments: 5, leftToPay: 676 };
     var chosen = CFG.crmPlans[pl] || CFG.crmPlans.monthly;
     return {
       plan: pl,
