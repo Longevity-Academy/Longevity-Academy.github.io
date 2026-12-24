@@ -94,7 +94,7 @@
   }
   function closeForm() {
     if (modal.hidden) return;
-    modal.hidden = true; formhome.appendChild(formbox); lock(false);
+    modal.hidden = true; placeForm(); lock(false);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   d.addEventListener('click', function (e) {
@@ -190,6 +190,31 @@
       else sessionStorage.removeItem(key);}catch(e){}
   }
   try{params=readSource();}catch(e){remember();}
+  // Reuse the original form and listeners; never duplicate fields or submit handlers.
+  var small = window.matchMedia('(max-width: 767px)');
+  var price = d.querySelector('.v4-hero-copy .v4-hero-price');
+  var returnCTA;
+  function placeForm() {
+    var inline = !!price && small.matches && params.get('cid') === '116641';
+    root.classList.toggle('coach-inline',inline);
+    if (!modal.hidden) return;
+    if (inline) {
+      price.insertAdjacentElement('afterend',formbox);
+      if (!returnCTA) {
+        returnCTA = d.createElement('button');
+        returnCTA.type = 'button';
+        returnCTA.className = 'btn block';
+        returnCTA.setAttribute('data-open-form','');
+        returnCTA.textContent = 'Request program information';
+      }
+      formhome.appendChild(returnCTA);
+    } else {
+      if (returnCTA) returnCTA.remove();
+      if (formbox.parentNode !== formhome) formhome.appendChild(formbox);
+    }
+  }
+  placeForm();
+  small.addEventListener('change',placeForm);
   function report(ev,status){
     var o={form_id:form.id,crm_status:status,env:'production',cid:params.get('cid'),adGroupID:params.get('adGroupID')||''};
     if(approved)tags.forEach(function(k){if(params.has(k))o[k]=params.get(k);});
@@ -291,6 +316,7 @@
     tick = false;
     var y = window.scrollY, past = y > (hero ? hero.offsetHeight * 0.75 : 500);
     hdr.classList.toggle('scrolled', y > 20);
+    if (root.classList.contains('coach-inline')) past = y > hero.offsetHeight;
     floater.classList.toggle('show', past && !regOn && !ftrOn);
     wa.classList.toggle('show', past && !ftrOn);
     if (path) {
