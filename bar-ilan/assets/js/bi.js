@@ -236,24 +236,47 @@
     Array.from(form.elements).forEach(function(el){el.disabled=true;});
   }else button.disabled=false;
 
-  /* cookie consent */
+  /* cookie consent
+     Visitors in the United States (device set to a US time zone): measurement is on unless they decline, and a Global Privacy Control signal counts as a decline.
+     Everyone else: measurement stays off until they accept. A saved choice always wins. */
   var cookie = $('.cookie'), KEY = 'bi_consent';
   function showCookie(on) { cookie.hidden = !on; root.classList.toggle('has-cookie', on); }
-  function consent(v) {
-    approved=v==='all';remember();
-    try { localStorage.setItem(KEY, v); } catch (e) {}
+  function usVisitor() {
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      return /^(America\/(New_York|Detroit|Kentucky\/.+|Indiana\/.+|Indianapolis|Louisville|Fort_Wayne|Knox_IN|Chicago|Menominee|North_Dakota\/.+|Denver|Boise|Shiprock|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak)|Pacific\/Honolulu|US\/.+)$/.test(tz);
+    } catch (e) { return false; }
+  }
+  function signal(on) {
     if (typeof window.gtag === 'function') {
-      var g = v === 'all' ? 'granted' : 'denied';
+      var g = on ? 'granted' : 'denied';
       window.gtag('consent', 'update', { ad_storage: g, ad_user_data: g, ad_personalization: g, analytics_storage: g });
     }
-    if(approved&&live&&CFG.releaseTags===true&&!d.getElementById('bi-gtm')){
+  }
+  function loadTags() {
+    if(live&&CFG.releaseTags===true&&!d.getElementById('bi-gtm')){
       push('gtm.js',{'gtm.start':Date.now()});
       var script=d.createElement('script');script.id='bi-gtm';script.async=true;script.src='https://www.googletagmanager.com/gtm.js?id=GTM-PMRKXXJV';d.head.appendChild(script);
     }
+  }
+  function consent(v) {
+    approved=v==='all';remember();
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+    signal(approved);
+    if(approved)loadTags();
     showCookie(false);
   }
   var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
-  if (saved) { if (saved === 'all') consent('all'); } else if (!qs.has('clean')) { setTimeout(function () { showCookie(true); }, 1200); }
+  var gpc = false; try { gpc = navigator.globalPrivacyControl === true; } catch (e) {}
+  if (saved) { if (saved === 'all') consent('all'); }
+  else {
+    if (usVisitor() && !gpc) {
+      approved = true; remember(); signal(true); loadTags();
+      var note = $('p', cookie);
+      if (note && note.firstChild && note.firstChild.nodeType === 3) note.firstChild.nodeValue = 'We use cookies to understand how this page is used and to measure our advertising. You can decline them at any time. ';
+    }
+    if (!qs.has('clean')) { setTimeout(function () { showCookie(true); }, 1200); }
+  }
   $$('[data-consent]', cookie).forEach(function (b) { b.addEventListener('click', function () { consent(b.dataset.consent); }); });
   $$('[data-cookie-settings]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); showCookie(true); }); });
 
