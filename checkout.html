@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="lla-resume-20261225">/* 25 Dec 2026: a buyer who reopened the payment page later, after the phone had dropped the tab's memory, got a "Continue my enrollment" button instead of the card form. The order this buyer already created on this device is remembered for 72 hours and put back here, so the card form opens directly. Storage only: creates no order, fires no event, changes no price. */
+(function(){try{
+var q=location.search||'',uo=(q.match(/[?&]orderid=([^&#]*)/)||[])[1],us=(q.match(/[?&]stid=([^&#]*)/)||[])[1];
+if(sessionStorage.getItem('lla_ecomm_ids')||sessionStorage.getItem('lla_ecomm_pending'))return;
+var b=JSON.parse(localStorage.getItem('lla_resume_v1')||'null');
+if(!b||!b.ss||!b.ts||(Date.now()-Number(b.ts))>259200000||typeof b.ss.lla_ecomm_ids!=='string')return;
+var env=/[?&]env=staging(&|$)/.test(q)?'staging':'production',o=JSON.parse(b.ss.lla_ecomm_ids);
+if(!o||!o.stid||!o.orderid||(o.env||'production')!==env)return;
+if((uo||us)&&(String(o.orderid)!==String(uo)||String(o.stid)!==String(us)))return;
+for(var k in b.ss){if(Object.prototype.hasOwnProperty.call(b.ss,k)&&/^lla_/.test(k)&&typeof b.ss[k]==='string'&&sessionStorage.getItem(k)===null)sessionStorage.setItem(k,b.ss[k]);}
+window.__llaResumed=String(o.orderid);
+}catch(e){}})();</script>
 <script>/* lla-match-keys-20261126: keeps Meta's browser ID (_fbp), click ID (_fbc) and the site visitor ID available on every page, so every event carries them. Stores only values this browser already holds. Fires no event. */
 (function(){try{
 var d=document,dom=/(^|\.)longevitylifeacademy\.com$/.test(location.hostname)?'; domain=.longevitylifeacademy.com':'',sec=location.protocol==='https:'?'; Secure':'';
@@ -931,6 +943,20 @@ function finishPaymentReport(info, report){
 //      (covers refresh, back-button and double click)
 //   2. a staged payload from the details screen -> create the lead + order once
 //   3. neither -> demo state, nothing is written to the CRM
+/* 25 Dec 2026: remember this device's own order for 72 hours (read back by lla-resume-20261225 in <head>). Storage only. */
+function llaResumeSave(){
+  try {
+    var raw = sessionStorage.getItem('lla_ecomm_ids'); if (!raw) return;
+    var keys = ['lla_ecomm_ids','lla_start_date','lla_selected_class_v1','lla_order_quote_v1','lla_vip_base_v2','lla_plan','lla_buyer_v1','lla_buyer_country','lla_bf_partner','lla_bf_duo','lla_cta_location','lla_checkout_contact_v1','lla_promo_code'];
+    var ss = {};
+    keys.forEach(function(k){ var v = sessionStorage.getItem(k); if (v !== null) ss[k] = v; });
+    try { var o = JSON.parse(raw); if (o && o.orderid) { var ek = 'lla_ev_api_' + o.orderid, ev = sessionStorage.getItem(ek); if (ev !== null) ss[ek] = ev; } } catch(_e){}
+    var ts = Date.now();
+    try { var prev = JSON.parse(localStorage.getItem('lla_resume_v1') || 'null'); if (prev && prev.ts && prev.ss && prev.ss.lla_ecomm_ids === raw) ts = prev.ts; } catch(_e){}
+    localStorage.setItem('lla_resume_v1', JSON.stringify({ ts: ts, ss: ss }));
+  } catch(_e){}
+}
+try { window.addEventListener('pagehide', llaResumeSave); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') llaResumeSave(); }); } catch(_e){}
 function ensureLiveOrder(){
   var ids = window.LLA_ECOMM ? window.LLA_ECOMM.getCheckoutIds() : null;
   if (ids && ids.stid && ids.orderid) return Promise.resolve(ids);
@@ -1132,6 +1158,7 @@ async function initAirwallex(){
   try {
     try{ LLA_META.buyer(); }catch(e){}   // snapshot buyer email before the staged lead is consumed
     var ids = await ensureLiveOrder();
+    try { llaResumeSave(); } catch(_e){}
     setStatus('Preparing your secure payment...'); llaLoadStep(2);
 
     // Must hit the SAME environment the order was created in, else "Order and student did not match".
