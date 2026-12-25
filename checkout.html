@@ -1288,7 +1288,7 @@ async function initAirwallex(){
       throw new Error('Refusing to mount Airwallex: ' + reason + ' (intent ' + intentId + ')');
     }
 
-    document.getElementById('awx-status').innerHTML = 'Live Airwallex intent: <code style="font-size:12px">' + intentId + '</code> · $' + Number(amount).toFixed(2) + ' ' + currency;
+    /* 25 Dec 2026: buyers saw the internal payment reference here. Plain wording only; display only. */ setStatus('Preparing your secure payment...');
     /* No pre-purchase Meta event fires here any more.
      * The funnel the Meta team asked for places AddToCart on screen 1 and
      * InitiateCheckout on screen 2, both raised by LLA_FUNNEL in index.html.
@@ -1432,6 +1432,13 @@ async function initAirwallex(){
         o.recurringOptions = { next_triggered_by: _pc.next_triggered_by || 'merchant', merchant_trigger_reason: _pc.merchant_trigger_reason || 'unscheduled', currency: o.currency || 'USD', three_ds_action: 'SKIP_3DS' };
         delete o.payment_consent;
       }
+      /* 25 Dec 2026: iPhone inside the Facebook / Instagram app. Same payment methods the CRM prescribes; Apple Pay is listed first instead of second. Order only. */
+      try {
+        var _ua = navigator.userAgent || '';
+        if (o.methods && o.methods.indexOf && o.methods.indexOf('applepay') > 0 && /iPhone|iPad|iPod/.test(_ua) && /FBAN|FBAV|FB_IAB|Instagram/i.test(_ua) && window.ApplePaySession && window.ApplePaySession.canMakePayments()) {
+          o.methods = ['applepay'].concat(o.methods.filter(function(m){ return m !== 'applepay'; }));
+        }
+      } catch(_e){}
       return awx.createElement('dropIn', o);
     }
     var _llaSkipActive = _llaSkip3ds && _llaRecurring;
@@ -1541,13 +1548,12 @@ async function initAirwallex(){
   } catch (e) {
     try { if (typeof _llaLdOff === 'function') _llaLdOff(); } catch(_e){}
     if (e && e.message === 'NO_ORDER_IN_SESSION') {
-      // Nothing written to the CRM. Show the demo state and send the visitor back to enroll.
-      document.getElementById('demoBanner').style.display = 'flex';
+      // Nothing written to the CRM. 25 Dec 2026: a buyer who came back in a new tab saw "Demo checkout" and a small text link. Now: plain wording and one button that reopens the enroll form. Display only.
       document.getElementById('awx-dropin').innerHTML =
-        '<div style="padding:18px 4px;font-size:14px;color:#5A6472;line-height:1.55">'
-        + 'No enrollment in progress. Start on the course page to reserve your seat, '
-        + 'then this step will load your real payment form.<br><br>'
-        + '<a href="index.html" style="font-weight:700">&#8592; Go to The Longevity Blueprint</a></div>';
+        '<div style="padding:18px 4px;font-size:16px;color:#1F2A37;line-height:1.55;text-align:center">'
+        + '<strong>Welcome back.</strong> Your seat was not reserved yet and nothing has been charged.<br>'
+        + 'Pick your class date again to open the secure payment form. It takes under a minute.<br><br>'
+        + '<a href="index.html?enroll=1" style="display:block;background:#006EFF;color:#fff;font-weight:700;font-size:17px;padding:15px 18px;border-radius:8px;text-decoration:none">Continue my enrollment</a></div>';
       setStatus('');
       document.getElementById('proceed').style.display = 'none';
       return;
