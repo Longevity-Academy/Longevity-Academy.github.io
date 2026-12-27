@@ -195,7 +195,7 @@
   var price = d.querySelector('.v4-hero-copy .v4-hero-price');
   var returnCTA;
   function placeForm() {
-    var inline = !!price && small.matches && params.get('cid') === '116641';
+    var inline = !!price && small.matches && (params.get('cid') === '116641' || params.get('cid') === '116770');
     root.classList.toggle('coach-inline',inline);
     if (!modal.hidden) return;
     if (inline) {
