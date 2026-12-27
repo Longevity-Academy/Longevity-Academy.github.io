@@ -194,9 +194,20 @@
   var small = window.matchMedia('(max-width: 767px)');
   var price = d.querySelector('.v4-hero-copy .v4-hero-price');
   var returnCTA;
+  var kick = null;
   function placeForm() {
     var inline = !!price && small.matches && (params.get('cid') === '116641' || params.get('cid') === '116770');
     root.classList.toggle('coach-inline',inline);
+    // One line above the headline that repeats the ad's own promise for the search theme.
+    if (inline && !kick) {
+      var kw = '';
+      try { kw = (new URLSearchParams(location.search).get('keyword') || params.get('keyword') || '').toLowerCase(); } catch (e) {}
+      var line = /nutrition|food|diet/.test(kw) ? 'Includes Food as Medicine: Nutrition for Lifelong Health'
+        : /coach/.test(kw) ? 'Go beyond general health coaching: longevity and wellbeing advisory training'
+        : /longevity|aging|ageing|healthspan/.test(kw) ? 'Longevity advisory training, live online' : '';
+      var h1 = d.querySelector('.v4-hero-copy h1');
+      if (line && h1) { kick = d.createElement('p'); kick.className = 'v4-kick'; kick.textContent = line; h1.insertAdjacentElement('beforebegin', kick); }
+    } else if (!inline && kick) { kick.remove(); kick = null; }
     if (!modal.hidden) return;
     if (inline) {
       price.insertAdjacentElement('afterend',formbox);
