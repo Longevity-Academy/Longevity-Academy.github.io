@@ -977,7 +977,12 @@ function llaLeavingNow(){ return !!window.__llaLeavingAt && (Date.now() - window
 function llaAfterLeaving(){ return llaLeavingNow() ? llaWait(500).then(llaAfterLeaving) : Promise.resolve(); }
 try {
   window.addEventListener('beforeunload', function(){ window.__llaLeavingAt = Date.now(); });
-  window.addEventListener('pagehide', function(){ window.__llaLeavingAt = Date.now(); });
+  window.addEventListener('pagehide', function(){
+    window.__llaLeavingAt = Date.now();
+    /* A reservation cut by leaving this page cannot answer here any more. Without this, a buyer who went
+     * back and pressed Continue within 45 s was told to contact admissions. */
+    try { if (!sessionStorage.getItem('lla_ecomm_ids')) sessionStorage.removeItem('lla_ecomm_create_attempt_v1'); } catch(_e){}
+  });
   window.addEventListener('pageshow', function(ev){
     if (!ev || !ev.persisted) return;
     window.__llaLeavingAt = 0;
@@ -1704,9 +1709,30 @@ async function initAirwallex(){
 }
 
 if (window.LLA_ECOMM && window.LLA_ECOMM.config && window.LLA_ECOMM.config.mode === 'ecomm') {
+  try { sessionStorage.removeItem('lla_core_retry'); } catch(_e){}
   try { _llaFastStart(); } catch(_e){}
   var _llaInitP = initAirwallex();
   if (_llaFast && _llaInitP && _llaInitP.then) { var _llaFastChk = function(){ try { if (!_llaFastState.order) _llaFastKill(); } catch(_e){} }; _llaInitP.then(_llaFastChk, _llaFastChk); }
+} else if (!window.LLA_ECOMM) {
+  /* 28 Dec 2026 lla-core-retry: when the order script itself did not arrive (connection cut while the page
+   * was loading, for example the app sent to the background), the page used to fall into the demo state:
+   * no order, no card form, no message. Now it reloads by itself up to twice, then offers Try again. */
+  (function(){
+    var n = 9; try { n = Number(sessionStorage.getItem('lla_core_retry') || 0); sessionStorage.setItem('lla_core_retry', String(n + 1)); } catch(_e){ n = 9; }
+    try { document.getElementById('proceed').style.display = 'none'; } catch(_e){}
+    llaReserveNote('lla_pay_core_missing', { attempt: n + 1 });
+    if (n < 2) { setStatus('Loading your secure payment form...'); setTimeout(function(){ location.reload(); }, n === 0 ? 1200 : 3000); return; }
+    try { var ld = document.getElementById('awx-loading'); if (ld) ld.style.display = 'none'; } catch(_e){}
+    setStatus('The payment form did not load. You have not been charged.');
+    try {
+      var st = document.getElementById('awx-status');
+      var b = document.createElement('button'); b.id = 'llaRetry'; b.type = 'button'; b.textContent = 'Try again';
+      b.style.cssText = 'display:block;width:100%;margin:12px 0 0;padding:14px 16px;border:0;border-radius:8px;background:#006EFF;color:#fff;font:700 16px/1.2 inherit;cursor:pointer';
+      b.onclick = function(){ try { sessionStorage.removeItem('lla_core_retry'); } catch(_e){} location.reload(); };
+      st.parentNode.insertBefore(b, st.nextSibling);
+      window.addEventListener('online', b.onclick, { once: true });
+    } catch(_e){}
+  })();
 } else {
   document.getElementById('demoBanner').style.display = 'flex';
   document.getElementById('proceed').addEventListener('click', showDone);
