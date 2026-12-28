@@ -1002,6 +1002,41 @@ try {
     if (!hasForm) { try { sessionStorage.removeItem('lla_load_retry'); } catch(_e){} location.reload(); }
   });
 } catch(_e){}
+/* 28 Dec 2026 lla-stall-watch. No step on this page had a time limit: when the enrollment system, the
+ * payment-details call or the card-form script did not answer at all (no error, just silence), the buyer
+ * stayed on "Reserving your seat..." or an empty box with no message and no button. Now: when the card form
+ * is not on screen and nothing has moved for 25 seconds while the page is in view, the page reloads by
+ * itself (up to twice; an order this browser already holds is reused, never duplicated by this step), and
+ * after that the buyer gets a plain line and a Try again button. It never acts once the card form is
+ * drawn, once a message with its own button is shown, or once Pay or PayPal was pressed. */
+function llaStallWatch(){
+  var LIMIT = 25000, last = null, since = Date.now(), iv = 0;
+  var stop = function(){ try { clearInterval(iv); } catch(_e){} };
+  iv = setInterval(function(){
+    try {
+      if (_paymentConfirmed || window.__llaPayPressed || window.__llaPPPressed || window.__llaInitEnded) { stop(); return; }
+      var f = document.querySelector('#awx-dropin iframe');
+      if (f && f.offsetHeight > 150) { stop(); try { sessionStorage.removeItem('lla_stall_retry'); } catch(_e){} return; }
+      if (document.visibilityState === 'hidden' || llaLeavingNow()) { since = Date.now(); return; }
+      var t = String((document.getElementById('awx-status') || {}).textContent || '');
+      if (t !== last) { last = t; since = Date.now(); return; }
+      if (Date.now() - since < LIMIT) return;
+      stop();
+      var n = 9; try { n = Number(sessionStorage.getItem('lla_stall_retry') || 0); sessionStorage.setItem('lla_stall_retry', String(n + 1)); } catch(_e){ n = 9; }
+      llaReserveNote('lla_pay_stalled', { attempt: n + 1, status_text: t.slice(0, 60) });
+      if (n < 2) { location.reload(); return; }
+      try { window.__llaInitEnded = true; } catch(_e){}
+      document.getElementById('awx-dropin').innerHTML =
+        '<div role="status" style="padding:18px 4px;font-size:16px;color:#1F2A37;line-height:1.55;text-align:center">'
+        + 'The payment form did not load. You have not been charged.'
+        + '<button type="button" id="llaRetry" style="display:block;width:100%;box-sizing:border-box;margin:14px 0 0;padding:15px 18px;border:0;border-radius:8px;background:#006EFF;color:#fff;font:700 17px/1.2 inherit;text-align:center;cursor:pointer">Try again</button></div>';
+      document.getElementById('llaRetry').onclick = function(){ try { sessionStorage.removeItem('lla_stall_retry'); sessionStorage.removeItem('lla_load_retry'); } catch(_e){} location.reload(); };
+      setStatus('');
+      try { document.getElementById('proceed').style.display = 'none'; } catch(_e){}
+      try { var pb = document.getElementById('paypalBox'); if (pb) pb.style.display = 'none'; } catch(_e){}
+    } catch(_e){}
+  }, 1000);
+}
 function llaReserveNote(name, props){ try { if (window.posthog && window.posthog.capture) window.posthog.capture(name, props || {}); } catch(_e){} }
 function llaReserve(n){
   return window.LLA_ECOMM.createStagedOrder().catch(function(e){
@@ -1245,6 +1280,7 @@ async function initAirwallex(){
         document.getElementById('proceed').style.display = 'none';
         var paidPayPal = document.getElementById('paypalBox'); if (paidPayPal) paidPayPal.style.display = 'none';
         setStatus('');
+        try { window.__llaInitEnded = true; } catch(_e){}
         return;
       }
       if (!r.ok && (r.status === 408 || r.status === 429 || r.status >= 500) && _try < 3) {
@@ -1628,6 +1664,7 @@ async function initAirwallex(){
       try { dropIn.confirm(); } catch(e){ setStatus('Submit error: ' + e.message, '#c33'); }
     });
   } catch (e) {
+    try { window.__llaInitEnded = true; } catch(_e){}
     try { if (typeof _llaLdOff === 'function') _llaLdOff(); } catch(_e){}
     if (e && e.message === 'NO_ORDER_IN_SESSION') {
       // Nothing written to the CRM. 25 Dec 2026: a buyer who came back in a new tab saw "Demo checkout" and a small text link. Now: plain wording and one button that reopens the enroll form. Display only.
@@ -1737,6 +1774,7 @@ if (window.LLA_ECOMM && window.LLA_ECOMM.config && window.LLA_ECOMM.config.mode 
   try { sessionStorage.removeItem('lla_core_retry'); } catch(_e){}
   try { _llaFastStart(); } catch(_e){}
   var _llaInitP = initAirwallex();
+  try { llaStallWatch(); } catch(_e){}
   if (_llaFast && _llaInitP && _llaInitP.then) { var _llaFastChk = function(){ try { if (!_llaFastState.order) _llaFastKill(); } catch(_e){} }; _llaInitP.then(_llaFastChk, _llaFastChk); }
 } else if (!window.LLA_ECOMM) {
   /* 28 Dec 2026 lla-core-retry: when the order script itself did not arrive (connection cut while the page
