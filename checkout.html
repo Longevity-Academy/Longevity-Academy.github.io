@@ -962,9 +962,46 @@ function ensureLiveOrder(){
   if (ids && ids.stid && ids.orderid) return Promise.resolve(ids);
   if (window.LLA_ECOMM && window.LLA_ECOMM.hasPendingLead && window.LLA_ECOMM.hasPendingLead()) {
     setStatus('Reserving your seat...');
-    return window.LLA_ECOMM.createStagedOrder();
+    return llaReserve(0);
   }
   return Promise.reject(new Error('NO_ORDER_IN_SESSION'));
+}
+/* 28 Dec 2026 lla-reserve-retry. Two faults seen on a real visit (03:37 IST):
+ * 1. a dropped connection while the seat was being reserved ended on a red line and a link back to the form;
+ * 2. leaving the page during that step cancelled the request and flashed the same red line.
+ * Now: a dropped connection or a server error is retried by itself (after 1.2 s, then 3 s) with
+ * "Reserving your seat..." kept on screen; nothing is painted while the page is being left; a page
+ * restored from the back/forward cache without a card form reloads itself. Only this step is changed. */
+function llaWait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+function llaLeavingNow(){ return !!window.__llaLeavingAt && (Date.now() - window.__llaLeavingAt) < 2500; }
+function llaAfterLeaving(){ return llaLeavingNow() ? llaWait(500).then(llaAfterLeaving) : Promise.resolve(); }
+try {
+  window.addEventListener('beforeunload', function(){ window.__llaLeavingAt = Date.now(); });
+  window.addEventListener('pagehide', function(){ window.__llaLeavingAt = Date.now(); });
+  window.addEventListener('pageshow', function(ev){
+    if (!ev || !ev.persisted) return;
+    window.__llaLeavingAt = 0;
+    if (_paymentConfirmed || window.__llaPayPressed) return;
+    var hasForm = false; try { hasForm = !!document.querySelector('#awx-dropin iframe'); } catch(_e){}
+    if (!hasForm) { try { sessionStorage.removeItem('lla_load_retry'); } catch(_e){} location.reload(); }
+  });
+} catch(_e){}
+function llaReserveNote(name, props){ try { if (window.posthog && window.posthog.capture) window.posthog.capture(name, props || {}); } catch(_e){} }
+function llaReserve(n){
+  return window.LLA_ECOMM.createStagedOrder().catch(function(e){
+    var m = e && e.message;
+    if (m === 'ORDER_CONFIRMATION_PENDING' && n < 3) {
+      /* The marker was left by a page of this tab that no longer exists; its request cannot answer here. */
+      try { sessionStorage.removeItem('lla_ecomm_create_attempt_v1'); } catch(_e){}
+      return llaWait(300).then(function(){ return llaReserve(n + 1); });
+    }
+    var st = Number(e && e.status) || 0;
+    var again = m === 'LEAD_CREATE_FAILED' && (st === 0 || st === 408 || st === 429 || st >= 500);
+    if (!again || n >= 2) throw e;
+    llaReserveNote('lla_pay_reserve_retry', { attempt: n + 1, status: st });
+    setStatus('Reserving your seat...');
+    return llaWait(n === 0 ? 1200 : 3000).then(llaAfterLeaving).then(function(){ setStatus('Reserving your seat...'); return llaReserve(n + 1); });
+  });
 }
 
 
@@ -1590,7 +1627,10 @@ async function initAirwallex(){
       document.getElementById('awx-dropin').innerHTML =
         '<div role="status" style="padding:18px 4px;font-size:14px;color:#5A6472;line-height:1.55">'
         + 'Your existing order is still being confirmed. We have not loaded a payment form or created another order.<br><br>'
-        + 'Please contact <a href="mailto:advisor@longevitylifeacademy.com" style="font-weight:700">advisor@longevitylifeacademy.com</a> to verify this order before attempting another enrollment or payment.</div>';
+        + 'Please contact <a href="mailto:advisor@longevitylifeacademy.com" style="font-weight:700">advisor@longevitylifeacademy.com</a> to verify this order before attempting another enrollment or payment.'
+        + '<button type="button" id="llaIntentAgain" style="display:block;width:100%;box-sizing:border-box;margin:14px 0 0;padding:15px 18px;border:0;border-radius:8px;background:#006EFF;color:#fff;font:700 17px/1.2 inherit;cursor:pointer">Check again</button></div>';
+      /* 28 Dec 2026: this state had no way forward. The button reloads the page with the same order; it never creates another. */
+      try { document.getElementById('llaIntentAgain').onclick = function(){ location.reload(); }; } catch(_e){}
       setStatus('');
       document.getElementById('proceed').style.display = 'none';
       var _pp = document.getElementById('paypalBox'); if (_pp) _pp.style.display = 'none';
@@ -1598,15 +1638,30 @@ async function initAirwallex(){
       return;
     }
     if (e && e.message === 'LEAD_CREATE_FAILED') {
-      // The enrollment could not be opened in the CRM (already retried 3x inside
-      // the client). Send the visitor back to the details step with their data
-      // still in the form's session, and keep the card form hidden.
+      /* 28 Dec 2026 lla-reserve-retry: reached only after the automatic retries. No red line. While the
+       * page is being left nothing is painted. A connection or server failure gets a Try again button
+       * that retries on this page (and retries by itself when the connection returns); a refusal of the
+       * details by the CRM (4xx) sends the buyer back to the form with the details kept. */
+      if (llaLeavingNow()) { console.warn('LEAD_CREATE_FAILED while leaving'); return; }
+      var _lcSt = Number(e && e.status) || 0;
+      var _lcNet = (_lcSt === 0 || _lcSt === 408 || _lcSt === 429 || _lcSt >= 500);
+      var _lcBtn = 'display:block;width:100%;box-sizing:border-box;margin:14px 0 0;padding:15px 18px;border:0;border-radius:8px;background:#006EFF;color:#fff;font:700 17px/1.2 inherit;text-align:center;text-decoration:none;cursor:pointer';
       document.getElementById('awx-dropin').innerHTML =
-        '<div style="padding:18px 4px;font-size:14px;color:#5A6472;line-height:1.55">'
-        + 'We could not open your enrollment just now. Nothing has been charged.<br><br>'
-        + '<a href="index.html?enroll=1" style="font-weight:700">&#8592; Check your details and try again</a></div>';
-      setStatus('Could not reserve your seat , please try again.', '#c33');
+        '<div role="status" style="padding:18px 4px;font-size:16px;color:#1F2A37;line-height:1.55;text-align:center">'
+        + (_lcNet
+            ? 'Your connection dropped before your seat was reserved. Nothing has been charged.'
+              + '<button type="button" id="llaReserveAgain" style="' + _lcBtn + '">Try again</button>'
+            : 'We could not open your enrollment with these details. Nothing has been charged.'
+              + '<a href="index.html?enroll=1" style="' + _lcBtn + '">Check my details</a>')
+        + '</div>';
+      setStatus('');
       document.getElementById('proceed').style.display = 'none';
+      llaReserveNote('lla_pay_reserve_failed', { status: _lcSt });
+      if (_lcNet) {
+        var _lcGo = function(){ try { sessionStorage.removeItem('lla_load_retry'); } catch(_e){} location.reload(); };
+        try { document.getElementById('llaReserveAgain').onclick = _lcGo; } catch(_e){}
+        try { window.addEventListener('online', _lcGo, { once: true }); } catch(_e){}
+      }
       console.error(e);
       return;
     }
@@ -1632,7 +1687,8 @@ async function initAirwallex(){
       console.error(e);
       return;
     }
-    setStatus('The payment form did not load. You have not been charged.', '#c33');
+    if (llaLeavingNow()) { console.warn('load failure while leaving', e); return; }
+    setStatus('The payment form did not load. You have not been charged.');
     try {
       var _llaSt = document.getElementById('awx-status');
       if (_llaSt && !document.getElementById('llaRetry')) {
