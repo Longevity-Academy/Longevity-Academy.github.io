@@ -195,9 +195,25 @@
   var price = d.querySelector('.v4-hero-copy .v4-hero-price');
   var returnCTA;
   var kick = null;
+  // Price test (approved by Omri 28 Dec): half of phone ad visitors see the first screen without the price line.
+  var pt = '';
+  try { pt = sessionStorage.getItem('bi_pt') || ''; } catch (e) {}
+  if (pt !== 'a' && pt !== 'b') { pt = Math.random() < 0.5 ? 'a' : 'b'; try { sessionStorage.setItem('bi_pt', pt); } catch (e) {} }
+  var ptSent = false;
+  function ptReport(inline) {
+    if (!inline || ptSent) return;
+    var v = pt === 'b' ? 'no_price' : 'price', n = 0;
+    window.BI_PRICE_TEST = v;
+    (function reg() {
+      try { if (window.posthog && window.posthog.register) { window.posthog.register({ price_test: v }); ptSent = true; return; } } catch (e) {}
+      if (n++ < 40) setTimeout(reg, 250);
+    })();
+  }
   function placeForm() {
     var inline = !!price && small.matches && (params.get('cid') === '116641' || params.get('cid') === '116770');
     root.classList.toggle('coach-inline',inline);
+    root.classList.toggle('pt-noprice', inline && pt === 'b');
+    ptReport(inline);
     // One line above the headline that repeats the ad's own promise for the search theme.
     if (inline && !kick) {
       var kw = '';
