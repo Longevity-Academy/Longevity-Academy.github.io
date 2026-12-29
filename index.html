@@ -16903,9 +16903,41 @@ html body#lpRoot #enrollModal .em-dialog > .mock-footer.mock-footer.mock-footer{
   /* ---- (2) classes in session: one card per upcoming weekly class date that is still open for enrollment ----
      Each card selects the SAME #emDate option as before (same value, start date, course id, semester id). The date on the card is display only. */
   var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],shown={},SEATS={'2026-12-16':2,'2026-12-17':3,'2026-12-23':2,'2026-12-24':3,'2026-12-30':0,'2026-12-31':0};  /* seats text per shown date, set by Omri 16 Dec 2026; display only */
+  /* ---- 29 Dec 2026 (Omri): two extra date tiles shown one week BEFORE a class start. DISPLAY ONLY.
+     Each tile selects the SAME #emDate option as the class it belongs to (same value, start date, course id, semester id).
+     Nothing is added to or changed in the options; the tile is not shown once its date has passed. */
+  var EARLY={'2027-01-10':['2027-01-03'],'2027-01-20':['2027-01-13']},pickE={},eHook=false;
+  function early(sel,list,opts,cards,t0,small,sh){
+    if(!eHook){ eHook=true; list.addEventListener('click',function(ev){ try{ var c=ev.target&&ev.target.closest?ev.target.closest('.dp-card'):null; if(c&&!c.classList.contains('lla-ec')) pickE={}; }catch(e){} },true); }
+    var ev=[];
+    cards.forEach(function(c,i){var o=opts[i],key=o.getAttribute('data-start'),a=EARLY[key];
+      if(!a||o.disabled||o.hasAttribute('data-soldout')) return;
+      a.forEach(function(iso){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]); if(d<t0) return;
+        ev.push({o:o,c:c,d:d,key:key,iso:iso,on:sel.value===o.value&&pickE[key]===iso});});
+    });
+    /* the class's own tile is not marked while one of its earlier tiles is the picked one */
+    cards.forEach(function(c,i){var o=opts[i],key=o.getAttribute('data-start'),sel1=sel.value===o.value&&!o.disabled,
+      e=sel1&&ev.some(function(x){return x.key===key&&x.on;}),want=sel1&&!e;
+      if(c.classList.contains('on')!==want){ c.classList.toggle('on',want); c.setAttribute('aria-checked',want?'true':'false'); }});
+    var old=[].slice.call(list.querySelectorAll('.lla-ec'));
+    var sig=(small?'s':'d')+ev.map(function(x){return x.o.value+'|'+x.iso+'|'+(x.on?1:0);}).join(';');
+    if(list.__llaESig===sig&&old.length===ev.length&&old.every(function(x){return x.parentNode===list;})) return;   /* already drawn: change nothing */
+    old.forEach(function(x){x.remove();});
+    ev.forEach(function(x){var o=x.o;
+      var c=document.createElement('button'); c.type='button'; c.className='dp-card lla-ec'+(x.on?' on':''); c.setAttribute('role','radio'); c.setAttribute('aria-checked',x.on?'true':'false');
+      c.innerHTML='<span class="dp-date"><span class="dp-wd">'+WD[x.d.getDay()]+'</span><span class="dp-day">'+MN[x.d.getMonth()]+' '+x.d.getDate()+'</span></span>'
+        +'<span class="dp-times"><span class="dp-et">'+sh(o.getAttribute('data-et'))+' EST</span><span class="dp-alt">'+sh(o.getAttribute('data-pt'))+' PST</span></span>'
+        +'<span class="dp-check" aria-hidden="true"></span>';
+      c.addEventListener('click',function(){
+        if(sel.value!==o.value){ if(x.c&&x.c.parentNode===list) x.c.click(); else { sel.value=o.value; sel.dispatchEvent(new Event('change',{bubbles:true})); } }
+        pickE={}; pickE[x.key]=x.iso; later(); });
+      list.insertBefore(c,x.c);
+    });
+    list.__llaESig=sig;
+  }
   function dates(){try{
     var sel=document.getElementById('emDate'),list=document.getElementById('dpList'); if(!sel||!list) return;
-    var opts=[].slice.call(sel.querySelectorAll('option[data-start]')),cards=[].slice.call(list.querySelectorAll('.dp-card:not(.lla-vc)'));
+    var opts=[].slice.call(sel.querySelectorAll('option[data-start]')),cards=[].slice.call(list.querySelectorAll('.dp-card:not(.lla-vc):not(.lla-ec)'));
     if(opts.length!==cards.length) return;      /* never guess which card is which */
     if(!list.classList.contains('lla-rows')) list.classList.add('lla-rows');
     var t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate()),v=[],ins=[];
@@ -16919,6 +16951,7 @@ html body#lpRoot #enrollModal .em-dialog > .mock-footer.mock-footer.mock-footer{
           for(var w=1;w<=3;w++){var d=new Date(+p[0],+p[1]-1,+p[2]+7*w); if(d<t0||d>last) continue; v.push({o:o,c:c,d:d,st:st,last:last,first:n===0}); n++;} } }
       ins.push(n>0); if(c.classList.contains('lla-insession')!==(n>0)) c.classList.toggle('lla-insession',n>0);
     });
+    try{ early(sel,list,opts,cards,t0,small,sh); }catch(e){}
     var old=[].slice.call(list.querySelectorAll('.lla-vc,.lla-vn'));
     if(!v.length){ old.forEach(function(x){x.remove();}); return; }
     v.sort(function(a,b){return a.d-b.d;});
