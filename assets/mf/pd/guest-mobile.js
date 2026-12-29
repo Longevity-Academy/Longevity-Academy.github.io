@@ -58,7 +58,7 @@
     root.classList.toggle('guest-form-visible',visible);
   }
   addEventListener('scroll',forms,{passive:true});addEventListener('resize',forms);forms();
-  document.addEventListener('focusin',e=>{root.classList.toggle('guest-form-focused',!!e.target.closest('input,textarea,select'));if(innerWidth<=760)keepFieldVisible()});
+  document.addEventListener('focusin',e=>{root.classList.toggle('guest-form-focused',!!(e.target&&e.target.closest&&e.target.closest('input,textarea,select')));if(innerWidth<=760)keepFieldVisible()});
   document.addEventListener('focusout',()=>setTimeout(()=>root.classList.toggle('guest-form-focused',!!document.activeElement?.closest('input,textarea,select')),0));
   if(!document.getElementById('skills')){
     const section=document.getElementById('learn-com');
