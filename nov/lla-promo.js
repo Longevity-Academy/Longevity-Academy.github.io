@@ -7,7 +7,7 @@
  /* Black Friday Week ends Wednesday, December 16, 11:59:59 PM Pacific. */
  const BF_END='2026-12-16T23:59:59-08:00';
  function bfOn(){return Date.now()<=Date.parse(BF_END);}
- const DEADLINE='2026-12-31T23:59:59-05:00';
+ const DEADLINE='2027-01-31T23:59:59-05:00';
  const q=new URLSearchParams(location.search);
  function normalize(v){return String(v||'').trim().toUpperCase();}
 
