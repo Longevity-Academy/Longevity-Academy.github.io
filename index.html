@@ -16824,6 +16824,8 @@ html body#lpRoot #enrollModal #dpList.lla-rows .dp-card .dp-alt[data-llas]::afte
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-day,html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-et{color:#fff!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-alt{color:#fff!important;opacity:.82!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-seats{color:#fff!important;font-weight:600!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-ec:disabled{opacity:.5!important;cursor:not-allowed!important;box-shadow:none!important}
+html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-ec:disabled .dp-seats{color:#A11B1B!important;font-weight:700!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc.on{background:radial-gradient(130% 100% at 0% 0%,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 58%),linear-gradient(165deg,#2463B5 0%,#17437A 46%,#0F2D52 100%)!important;border-color:#5EB6FF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 0 0 2.5px #006EFF,0 12px 20px -8px rgba(0,80,200,.45)!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-check{background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.35)!important}
 html body#lpRoot #enrollModal #dpList.lla-rows .dp-card.lla-vc .dp-check::after{border-color:#0A2240!important}
@@ -16906,14 +16908,14 @@ html body#lpRoot #enrollModal .em-dialog > .mock-footer.mock-footer.mock-footer{
   /* ---- 29 Dec 2026 (Omri): two extra date tiles shown one week BEFORE a class start. DISPLAY ONLY.
      Each tile selects the SAME #emDate option as the class it belongs to (same value, start date, course id, semester id).
      Nothing is added to or changed in the options; the tile is not shown once its date has passed. */
-  var EARLY={'2027-01-10':['2027-01-03'],'2027-01-20':['2027-01-13']},pickE={},eHook=false;
+  var EARLY={'2027-01-10':['2027-01-03'],'2027-01-20':['2027-01-13']},pickE={},eHook=false,ESOLD={'2027-01-03':1};  /* 2 Jan 2027 (Omri): the Jan 3 tile is shown SOLD OUT and cannot be chosen. Display only. */
   function early(sel,list,opts,cards,t0,small,sh){
     if(!eHook){ eHook=true; list.addEventListener('click',function(ev){ try{ var c=ev.target&&ev.target.closest?ev.target.closest('.dp-card'):null; if(c&&!c.classList.contains('lla-ec')) pickE={}; }catch(e){} },true); }
     var ev=[];
     cards.forEach(function(c,i){var o=opts[i],key=o.getAttribute('data-start'),a=EARLY[key];
       if(!a||o.disabled||o.hasAttribute('data-soldout')) return;
       a.forEach(function(iso){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]); if(d<t0) return;
-        ev.push({o:o,c:c,d:d,key:key,iso:iso,on:sel.value===o.value&&pickE[key]===iso});});
+        ev.push({o:o,c:c,d:d,key:key,iso:iso,so:!!ESOLD[iso],on:!ESOLD[iso]&&sel.value===o.value&&pickE[key]===iso});});
     });
     /* the class's own tile is not marked while one of its earlier tiles is the picked one */
     cards.forEach(function(c,i){var o=opts[i],key=o.getAttribute('data-start'),sel1=sel.value===o.value&&!o.disabled,
@@ -16927,8 +16929,9 @@ html body#lpRoot #enrollModal .em-dialog > .mock-footer.mock-footer.mock-footer{
       var c=document.createElement('button'); c.type='button'; c.className='dp-card lla-ec'+(x.on?' on':''); c.setAttribute('role','radio'); c.setAttribute('aria-checked',x.on?'true':'false');
       c.innerHTML='<span class="dp-date"><span class="dp-wd">'+WD[x.d.getDay()]+'</span><span class="dp-day">'+MN[x.d.getMonth()]+' '+x.d.getDate()+'</span></span>'
         +'<span class="dp-times"><span class="dp-et">'+sh(o.getAttribute('data-et'))+' EST</span><span class="dp-alt">'+sh(o.getAttribute('data-pt'))+' PST</span></span>'
-        +'<span class="dp-check" aria-hidden="true"></span>';
-      c.addEventListener('click',function(){
+        +(x.so?'<span class="dp-seats">SOLD OUT</span>':'')+'<span class="dp-check" aria-hidden="true"></span>';
+      if(x.so){ c.disabled=true; c.setAttribute('aria-disabled','true'); }
+      else c.addEventListener('click',function(){
         if(sel.value!==o.value){ if(x.c&&x.c.parentNode===list) x.c.click(); else { sel.value=o.value; sel.dispatchEvent(new Event('change',{bubbles:true})); } }
         pickE={}; pickE[x.key]=x.iso; later(); });
       list.insertBefore(c,x.c);
