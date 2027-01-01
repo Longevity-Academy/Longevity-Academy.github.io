@@ -16374,7 +16374,7 @@ a.lg-buy:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(16,185,129
     if(g2) f.appendChild(g2); if(g1) f.appendChild(g1);
     var h=document.createElement('p'); h.className='mock-hint'; h.innerHTML='<span class="lla-lockline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/><path d="M12 14v3"/></svg>Secure Checkout</span><span class="lla-policy-links">Fully refundable within 14 days of registration.<br><a href="cancellation.html" target="_blank" rel="noopener">Cancellation Policy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a></span>'; f.appendChild(h);
     dlg.appendChild(f);
-    var tries=0; (function pick(){ var cards=[].slice.call(document.querySelectorAll('#dpList .dp-card')).filter(function(c){return !c.disabled}); /* 14 Dec 2026: soonest open date first, including classes still open for late joining */
+    var tries=0; (function pick(){ var cards=[].slice.call(document.querySelectorAll('#dpList .dp-card')).filter(function(c){return !c.disabled&&!c.classList.contains('lla-ec')}); /* 14 Dec 2026: soonest open date first, including classes still open for late joining. 2 Jan 2027: the early tiles (Jan 3, Jan 13) are never the pre-selected one; the class's own first date is. */
       var c=cards.find(function(c){return /Sep\s*22/.test(c.textContent)})||cards[0];
       if(c){ if(c.getAttribute('aria-checked')!=='true') c.click(); } else if(tries++<20) setTimeout(pick,150); })();
   }
